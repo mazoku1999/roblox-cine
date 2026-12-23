@@ -1,0 +1,2333 @@
+{
+ "escenarios": [
+  "calle-de-noche-con-lluvia",
+  "calle-de-dia",
+  "navidad-en-la-ciudad",
+  "parque-en-otono",
+  "parque-de-verano",
+  "bosque-con-rayos-de-sol",
+  "fogata-en-el-bosque",
+  "jardin-de-flores",
+  "playa-al-atardecer",
+  "playa-de-dia",
+  "cabana-en-la-nieve",
+  "noche-de-nieve",
+  "desierto",
+  "piramides",
+  "granja",
+  "muelle-en-el-lago",
+  "azotea-de-noche",
+  "cuarto-de-noche",
+  "sala-con-chimenea",
+  "cocina",
+  "salon-de-clases",
+  "pasillo-de-la-escuela",
+  "cafeteria",
+  "hospital",
+  "oficina",
+  "supermercado",
+  "biblioteca",
+  "gimnasio",
+  "concierto",
+  "sala-de-cine",
+  "celda",
+  "estacion-de-metro",
+  "laboratorio",
+  "boda-en-la-iglesia",
+  "arcade",
+  "pizzeria",
+  "feria-de-noche",
+  "castillo",
+  "sala-del-trono",
+  "en-la-luna",
+  "nave-espacial",
+  "bajo-el-mar",
+  "selva-con-cascada",
+  "cementerio-en-halloween",
+  "zombis-en-la-niebla",
+  "estadio-de-futbol",
+  "sabana-africana",
+  "polo-con-aurora",
+  "andes-con-llamas",
+  "mundo-de-fantasia",
+  "cueva-del-dragon",
+  "barco-pirata",
+  "gasolinera-de-noche",
+  "parque-de-juegos",
+  "mercado-del-pueblo",
+  "calle-al-atardecer",
+  "castillo-de-noche",
+  "bosque-con-panda",
+  "parque-de-noche"
+ ],
+ "de-escenario": {
+  "calle-de-noche-con-lluvia": "calle",
+  "calle-de-dia": "calle",
+  "navidad-en-la-ciudad": "calle",
+  "parque-en-otono": "parque",
+  "parque-de-verano": "parque",
+  "bosque-con-rayos-de-sol": "bosque",
+  "fogata-en-el-bosque": "bosque",
+  "jardin-de-flores": "jardin",
+  "playa-al-atardecer": "playa",
+  "playa-de-dia": "playa",
+  "cabana-en-la-nieve": "nieve",
+  "noche-de-nieve": "nieve",
+  "desierto": "desierto",
+  "piramides": "desierto",
+  "granja": "granja",
+  "muelle-en-el-lago": "lago",
+  "azotea-de-noche": "azotea",
+  "cuarto-de-noche": "cuarto",
+  "sala-con-chimenea": "sala",
+  "cocina": "cocina",
+  "salon-de-clases": "salon",
+  "pasillo-de-la-escuela": "pasillo",
+  "cafeteria": "cafeteria",
+  "hospital": "hospital",
+  "oficina": "oficina",
+  "supermercado": "super",
+  "biblioteca": "biblioteca",
+  "gimnasio": "gimnasio",
+  "concierto": "concierto",
+  "sala-de-cine": "cine",
+  "celda": "carcel",
+  "estacion-de-metro": "metro",
+  "laboratorio": "laboratorio",
+  "boda-en-la-iglesia": "iglesia",
+  "arcade": "arcade",
+  "pizzeria": "pizzeria",
+  "feria-de-noche": "feria",
+  "castillo": "castillo",
+  "sala-del-trono": "trono",
+  "en-la-luna": "luna",
+  "nave-espacial": "nave",
+  "bajo-el-mar": "mar",
+  "selva-con-cascada": "selva",
+  "cementerio-en-halloween": "cementerio",
+  "zombis-en-la-niebla": "cementerio",
+  "estadio-de-futbol": "estadio",
+  "sabana-africana": "sabana",
+  "polo-con-aurora": "polo",
+  "andes-con-llamas": "andes",
+  "mundo-de-fantasia": "fantasia",
+  "cueva-del-dragon": "volcan",
+  "barco-pirata": "barco",
+  "gasolinera-de-noche": "gasolinera",
+  "parque-de-juegos": "juegos",
+  "mercado-del-pueblo": "mercado",
+  "calle-al-atardecer": "calle",
+  "castillo-de-noche": "castillo",
+  "bosque-con-panda": "bosque",
+  "parque-de-noche": "parque"
+ },
+ "lugares": [
+  "parque",
+  "calle",
+  "bosque",
+  "jardin",
+  "playa",
+  "nieve",
+  "desierto",
+  "granja",
+  "lago",
+  "azotea",
+  "cuarto",
+  "sala",
+  "cocina",
+  "salon",
+  "pasillo",
+  "cafeteria",
+  "hospital",
+  "oficina",
+  "super",
+  "biblioteca",
+  "gimnasio",
+  "concierto",
+  "cine",
+  "carcel",
+  "metro",
+  "laboratorio",
+  "iglesia",
+  "arcade",
+  "pizzeria",
+  "feria",
+  "castillo",
+  "trono",
+  "luna",
+  "nave",
+  "mar",
+  "selva",
+  "cementerio",
+  "estadio",
+  "sabana",
+  "polo",
+  "andes",
+  "fantasia",
+  "volcan",
+  "barco",
+  "gasolinera",
+  "juegos",
+  "mercado",
+  "interior",
+  "exterior",
+  "estudio"
+ ],
+ "personajes": [
+  "bacon",
+  "bacona",
+  "leo",
+  "maya",
+  "escolar",
+  "alumna",
+  "maestra",
+  "doctora",
+  "doctor",
+  "policia",
+  "bombero",
+  "chef",
+  "granjero",
+  "granjera",
+  "vaquero",
+  "pirata",
+  "princesa",
+  "rey",
+  "caballero",
+  "bruja",
+  "mago",
+  "vampiro",
+  "zombi",
+  "esqueleto",
+  "ninja",
+  "astronauta",
+  "astronautaElla",
+  "robot",
+  "buzo",
+  "sirena",
+  "surfista",
+  "playera",
+  "esquiador",
+  "nievera",
+  "santa",
+  "futbolista",
+  "basquet",
+  "atleta",
+  "boxeador",
+  "roquero",
+  "cantante",
+  "dj",
+  "oficinista",
+  "jefa",
+  "mesera",
+  "repartidor",
+  "obrero",
+  "cientifico",
+  "abuelo",
+  "abuela",
+  "novia",
+  "novio",
+  "explorador",
+  "exploradora",
+  "pijama",
+  "pijamaElla",
+  "gotica",
+  "payaso",
+  "angel",
+  "presoRayas"
+ ],
+ "accesorios": [
+  "gorra",
+  "gorro",
+  "navidad",
+  "corona",
+  "tiara",
+  "vaquero",
+  "paja",
+  "bruja",
+  "pirata",
+  "palomitas",
+  "bombin",
+  "copa",
+  "chef",
+  "bombero",
+  "obra",
+  "policia",
+  "astronauta",
+  "caballero",
+  "diadema",
+  "orejas",
+  "conejo",
+  "mono",
+  "cuernos",
+  "aureola",
+  "audifonos",
+  "lentes",
+  "parche",
+  "bigote",
+  "barba",
+  "ninja",
+  "snorkel",
+  "capa",
+  "mochila",
+  "bufanda",
+  "alas",
+  "estetoscopio",
+  "medalla",
+  "tanque",
+  "chaleco",
+  "espada",
+  "varita",
+  "microfono",
+  "taza",
+  "libro",
+  "globo",
+  "flores",
+  "pizza",
+  "balon",
+  "guitarra",
+  "lampara",
+  "hacha",
+  "escudo",
+  "escoba",
+  "celular",
+  "vaso",
+  "rosa",
+  "foto",
+  "anillo",
+  "cajaAnillo",
+  "llave",
+  "lapiz",
+  "helado",
+  "paraguas",
+  "correaPaseo",
+  "panuelo",
+  "corbatin",
+  "cadena",
+  "perlas",
+  "cuentas",
+  "pulsera",
+  "reloj",
+  "aretes",
+  "cinturon",
+  "orejitas",
+  "cuernitos",
+  "capucha",
+  "mascara",
+  "casco",
+  "gafas",
+  "chaqueta",
+  "sudadera",
+  "chamarra",
+  "bomber",
+  "acolchada",
+  "abrigo",
+  "gabardina",
+  "bata",
+  "kimono",
+  "tunica",
+  "frac",
+  "coraza",
+  "hombreras",
+  "brazales",
+  "grebas",
+  "cinto",
+  "pantalones",
+  "shorts",
+  "cargo",
+  "vestido",
+  "guantes",
+  "tenis",
+  "botas",
+  "tacones",
+  "sandalias",
+  "cola",
+  "alasDe",
+  "aura",
+  "pieza"
+ ],
+ "ops": {
+  "parque": [
+   "semilla",
+   "estacion",
+   "noche",
+   "banca"
+  ],
+  "calle": [
+   "noche",
+   "mojado",
+   "semilla",
+   "largo",
+   "focos",
+   "coches",
+   "paso",
+   "lluvia",
+   "nieve",
+   "hora"
+  ],
+  "bosque": [
+   "noche",
+   "fogata"
+  ],
+  "jardin": [],
+  "playa": [
+   "hora"
+  ],
+  "nieve": [
+   "noche"
+  ],
+  "desierto": [
+   "piramides"
+  ],
+  "granja": [],
+  "lago": [],
+  "azotea": [],
+  "cuarto": [
+   "noche",
+   "pared",
+   "colcha"
+  ],
+  "sala": [],
+  "cocina": [
+   "color"
+  ],
+  "salon": [
+   "pizarra",
+   "pupitres"
+  ],
+  "pasillo": [
+   "c"
+  ],
+  "cafeteria": [],
+  "hospital": [
+   "noche"
+  ],
+  "oficina": [
+   "noche",
+   "libre"
+  ],
+  "super": [
+   "carro"
+  ],
+  "biblioteca": [],
+  "gimnasio": [
+   "color",
+   "saco"
+  ],
+  "concierto": [
+   "a",
+   "b",
+   "c",
+   "texto",
+   "bateria"
+  ],
+  "cine": [],
+  "carcel": [
+   "rejas",
+   "zr"
+  ],
+  "metro": [
+   "linea"
+  ],
+  "laboratorio": [
+   "tubo"
+  ],
+  "iglesia": [],
+  "arcade": [],
+  "pizzeria": [],
+  "feria": [],
+  "castillo": [
+   "noche"
+  ],
+  "trono": [],
+  "luna": [
+   "cohete"
+  ],
+  "nave": [],
+  "mar": [
+   "cofre"
+  ],
+  "selva": [],
+  "cementerio": [],
+  "estadio": [],
+  "sabana": [],
+  "polo": [],
+  "andes": [],
+  "fantasia": [],
+  "volcan": [
+   "tesoro"
+  ],
+  "barco": [
+   "noche"
+  ],
+  "gasolinera": [
+   "lluvia",
+   "coche"
+  ],
+  "juegos": [],
+  "mercado": [],
+  "interior": [
+   "semilla",
+   "ancho",
+   "fondo",
+   "alto",
+   "pared_z",
+   "ambiente",
+   "noche",
+   "piso",
+   "ventanas",
+   "puertas",
+   "pared",
+   "muro",
+   "colorPiso",
+   "brillo",
+   "zocalo",
+   "friso",
+   "vigas",
+   "placas",
+   "techo",
+   "marco",
+   "ajedrez",
+   "vista"
+  ],
+  "exterior": [
+   "semilla",
+   "suelo",
+   "hora",
+   "relieve",
+   "colorSuelo",
+   "camino",
+   "mar",
+   "pasto",
+   "bosque",
+   "rocas",
+   "flores",
+   "coloresFlores",
+   "montes",
+   "ciudad",
+   "casas",
+   "luciernagas"
+  ],
+  "estudio": [
+   "color"
+  ],
+  "vacio": []
+ },
+ "opciones-accesorios": {
+  "gorra": [
+   "color",
+   "visera",
+   "atras",
+   "letra",
+   "letraColor"
+  ],
+  "gorro": [
+   "color",
+   "vuelta",
+   "pompon"
+  ],
+  "navidad": [],
+  "corona": [
+   "color"
+  ],
+  "tiara": [
+   "color",
+   "joya"
+  ],
+  "vaquero": [
+   "color",
+   "cinta"
+  ],
+  "paja": [
+   "color",
+   "cinta"
+  ],
+  "bruja": [
+   "color",
+   "cinta"
+  ],
+  "pirata": [
+   "color"
+  ],
+  "palomitas": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "bombin": [
+   "color",
+   "cinta"
+  ],
+  "copa": [
+   "color",
+   "cinta"
+  ],
+  "chef": [],
+  "bombero": [
+   "color"
+  ],
+  "obra": [
+   "color"
+  ],
+  "policia": [
+   "color"
+  ],
+  "astronauta": [],
+  "caballero": [
+   "color",
+   "pluma"
+  ],
+  "diadema": [
+   "ancho",
+   "color",
+   "mono"
+  ],
+  "orejas": [
+   "color",
+   "dentro"
+  ],
+  "conejo": [],
+  "mono": [
+   "a",
+   "w",
+   "color"
+  ],
+  "cuernos": [
+   "color"
+  ],
+  "aureola": [],
+  "audifonos": [
+   "color",
+   "luz",
+   "brilla"
+  ],
+  "lentes": [
+   "color",
+   "redondos",
+   "metal",
+   "oscuros"
+  ],
+  "parche": [],
+  "bigote": [
+   "color"
+  ],
+  "barba": [
+   "color",
+   "largo"
+  ],
+  "ninja": [
+   "color",
+   "banda"
+  ],
+  "snorkel": [
+   "color"
+  ],
+  "capa": [
+   "largo",
+   "color",
+   "vuelo",
+   "piel"
+  ],
+  "mochila": [
+   "color",
+   "tapa"
+  ],
+  "bufanda": [],
+  "alas": [
+   "color"
+  ],
+  "estetoscopio": [],
+  "medalla": [
+   "largo",
+   "cinta",
+   "texto",
+   "color"
+  ],
+  "tanque": [],
+  "chaleco": [
+   "color"
+  ],
+  "espada": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "varita": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "microfono": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "taza": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "libro": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "globo": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "flores": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "pizza": [],
+  "balon": [
+   "R",
+   "color"
+  ],
+  "guitarra": [
+   "color"
+  ],
+  "lampara": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "hacha": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "escudo": [
+   "mano",
+   "color"
+  ],
+  "escoba": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "celular": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "vaso": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "rosa": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "foto": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "anillo": [
+   "color",
+   "piedra"
+  ],
+  "cajaAnillo": [
+   "gira",
+   "color",
+   "piedra"
+  ],
+  "llave": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "lapiz": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "helado": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "paraguas": [
+   "garra",
+   "W",
+   "g"
+  ],
+  "correaPaseo": [
+   "color"
+  ],
+  "panuelo": [],
+  "corbatin": [
+   "color"
+  ],
+  "cadena": [
+   "largo",
+   "R",
+   "color",
+   "dije"
+  ],
+  "perlas": [
+   "largo",
+   "R",
+   "colores"
+  ],
+  "cuentas": [
+   "largo",
+   "colores"
+  ],
+  "pulsera": [
+   "lado",
+   "y",
+   "estilo",
+   "colores",
+   "R",
+   "color"
+  ],
+  "reloj": [
+   "lado",
+   "y",
+   "correa",
+   "giro",
+   "color",
+   "digital"
+  ],
+  "aretes": [
+   "estilo",
+   "color"
+  ],
+  "cinturon": [
+   "color",
+   "metal"
+  ]
+ },
+ "animales": [
+  "perro",
+  "gato",
+  "gatoNegro",
+  "caballo",
+  "unicornio",
+  "vaca",
+  "cerdo",
+  "oveja",
+  "conejo",
+  "zorro",
+  "lobo",
+  "oso",
+  "polar",
+  "panda",
+  "venado",
+  "leon",
+  "tigre",
+  "elefante",
+  "jirafa",
+  "llama",
+  "camello",
+  "mono",
+  "gallina",
+  "pollito",
+  "pato",
+  "loro",
+  "buho",
+  "gaviota",
+  "pinguino",
+  "pezPayaso",
+  "pezAzul",
+  "pezAmarillo",
+  "tiburon",
+  "delfin",
+  "tortuga",
+  "medusa",
+  "rana",
+  "dragon"
+ ],
+ "accesorios-animales": [
+  "collar",
+  "cascabel",
+  "tachas",
+  "bufanda",
+  "panuelo",
+  "corbatin",
+  "mono",
+  "arnes",
+  "montura",
+  "cabezada",
+  "navidad",
+  "flores"
+ ],
+ "dibujos-ropa": [
+  "cuello",
+  "cuelloV",
+  "camisa",
+  "abierta",
+  "solapas",
+  "corbata",
+  "mono",
+  "lazo",
+  "bolsillos",
+  "bolsa",
+  "cordones",
+  "franja",
+  "rayas",
+  "rayasV",
+  "cuadros",
+  "lunares",
+  "flores",
+  "peto",
+  "delantal",
+  "cinto",
+  "estrella",
+  "corazon",
+  "rayo",
+  "texto",
+  "cruz",
+  "placa",
+  "cierre",
+  "armadura",
+  "espacio",
+  "costillas",
+  "robot",
+  "gala",
+  "escamas",
+  "telarana",
+  "musculos",
+  "costuras",
+  "tirantes",
+  "cruzado",
+  "herido"
+ ],
+ "prendas": [
+  "orejitas",
+  "cuernitos",
+  "capucha",
+  "mascara",
+  "casco",
+  "gafas",
+  "chaqueta",
+  "sudadera",
+  "chamarra",
+  "bomber",
+  "acolchada",
+  "abrigo",
+  "gabardina",
+  "bata",
+  "kimono",
+  "tunica",
+  "frac",
+  "coraza",
+  "hombreras",
+  "brazales",
+  "grebas",
+  "cinto",
+  "pantalones",
+  "shorts",
+  "cargo",
+  "vestido",
+  "guantes",
+  "tenis",
+  "botas",
+  "tacones",
+  "sandalias",
+  "cola",
+  "alasDe",
+  "aura",
+  "pieza"
+ ],
+ "opciones": {
+  "orejitas": {
+   "_": "orejas sobre la cabeza con su diadema oculta",
+   "tipo": "gato",
+   "color": "#2a2228",
+   "dentro": "#f0a0b0",
+   "alto": 1.2
+  },
+  "cuernitos": {
+   "_": "cuernos curvos",
+   "color": "#2a1a1c",
+   "tam": 1,
+   "forma": "demonio"
+  },
+  "capucha": {
+   "_": "capucha de tela gruesa, puesta o caída",
+   "color": "#c4161f",
+   "forro": "",
+   "borde": "",
+   "tam": 1,
+   "punta": 0.3,
+   "abajo": false,
+   "orejas": "",
+   "cordones": "",
+   "pelo": "dentro"
+  },
+  "mascara": {
+   "_": "máscara: completa, pasamontanas, media, medica, antifaz, calavera, zorro, demonio o led",
+   "tipo": "completa",
+   "color": "#1b1b20",
+   "lineas": "",
+   "ojos": null,
+   "borde": "",
+   "capas": null,
+   "filtros": false,
+   "boca": false,
+   "luz": "#4dfad0"
+  },
+  "casco": {
+   "_": "casco rígido: moto, abierto, espartano o robot, con visor",
+   "tipo": "moto",
+   "color": "#d8dde6",
+   "visor": "#1b2636",
+   "transparente": false,
+   "franja": "",
+   "adorno": "",
+   "colorAdorno": "",
+   "capas": null,
+   "luz": ""
+  },
+  "gafas": {
+   "_": "gafas redondas de aviador, buceo o steampunk; en los ojos o subidas a la frente",
+   "arriba": true,
+   "marco": "#b5803a",
+   "lente": "#5ad0e8",
+   "correa": "#3a2418",
+   "tam": 1
+  },
+  "chaqueta": {
+   "_": "chaqueta abierta o cerrada; con ella salen casi todas las prendas de arriba",
+   "color": "#1d4a52",
+   "forro": "",
+   "abierta": 0.5,
+   "largo": 0,
+   "cuello": "alto",
+   "cierre": "",
+   "botones": "",
+   "bolsillos": true,
+   "punos": "",
+   "ribete": "",
+   "mangas": "largas",
+   "inflada": 0,
+   "logo": null,
+   "espalda": null,
+   "faja": "",
+   "vuelta": 0,
+   "vuelo": 0.16,
+   "hombreras": false
+  },
+  "sudadera": {
+   "_": "sudadera con capucha caída",
+   "color": "#7c828e",
+   "forro": "",
+   "abierta": 0,
+   "largo": 0,
+   "cuello": "capucha",
+   "cierre": "",
+   "botones": "",
+   "bolsillos": "parche",
+   "punos": "",
+   "ribete": "",
+   "mangas": "largas",
+   "inflada": 0,
+   "logo": null,
+   "espalda": null,
+   "faja": "",
+   "vuelta": 0,
+   "vuelo": 0.16,
+   "hombreras": false,
+   "cordones": "#f4f4f4"
+  },
+  "chamarra": {
+   "_": "chamarra de cuero",
+   "color": {
+    "color": "#1d1b1e",
+    "acabado": "cuero"
+   },
+   "forro": "#4a1518",
+   "abierta": 0.45,
+   "largo": 0,
+   "cuello": "solapa",
+   "cierre": "#b9bec7",
+   "botones": "",
+   "bolsillos": true,
+   "punos": "",
+   "ribete": "",
+   "mangas": "largas",
+   "inflada": 0,
+   "logo": null,
+   "espalda": null,
+   "faja": "",
+   "vuelta": 0,
+   "vuelo": 0.16,
+   "hombreras": false,
+   "cordones": ""
+  },
+  "bomber": {
+   "_": "chamarra universitaria o bomber",
+   "color": "#1f3a6e",
+   "forro": "",
+   "abierta": 0.35,
+   "largo": 0,
+   "cuello": "mao",
+   "cierre": "",
+   "botones": "#f2ece0",
+   "bolsillos": true,
+   "punos": "#f2ece0",
+   "ribete": "#f2ece0",
+   "mangas": "largas",
+   "inflada": 0,
+   "logo": null,
+   "espalda": null,
+   "faja": "",
+   "vuelta": 0,
+   "vuelo": 0.16,
+   "hombreras": false,
+   "cordones": ""
+  },
+  "acolchada": {
+   "_": "chamarra inflada de invierno",
+   "color": {
+    "color": "#e8a317",
+    "acabado": "satin"
+   },
+   "forro": "",
+   "abierta": 0,
+   "largo": 0,
+   "cuello": "alto",
+   "cierre": "#2a2a30",
+   "botones": "",
+   "bolsillos": false,
+   "punos": "",
+   "ribete": "",
+   "mangas": "largas",
+   "inflada": 1,
+   "logo": null,
+   "espalda": null,
+   "faja": "",
+   "vuelta": 0,
+   "vuelo": 0.16,
+   "hombreras": false,
+   "cordones": ""
+  },
+  "abrigo": {
+   "_": "abrigo largo",
+   "color": "#7a5a3e",
+   "forro": "",
+   "abierta": 0.3,
+   "largo": 1.35,
+   "cuello": "solapa",
+   "cierre": "",
+   "botones": "#2a1a10",
+   "bolsillos": "parche",
+   "punos": "",
+   "ribete": "",
+   "mangas": "largas",
+   "inflada": 0,
+   "logo": null,
+   "espalda": null,
+   "faja": "",
+   "vuelta": 0,
+   "vuelo": 0.16,
+   "hombreras": false,
+   "cordones": ""
+  },
+  "gabardina": {
+   "_": "gabardina de detective con cinturón",
+   "color": "#c2a77c",
+   "forro": "",
+   "abierta": 0.12,
+   "largo": 1.45,
+   "cuello": "solapa",
+   "cierre": "",
+   "botones": "#4a3420",
+   "bolsillos": true,
+   "punos": "",
+   "ribete": "",
+   "mangas": "largas",
+   "inflada": 0,
+   "logo": null,
+   "espalda": null,
+   "faja": "#a8895e",
+   "vuelta": 0,
+   "vuelo": 0.16,
+   "hombreras": true,
+   "cordones": ""
+  },
+  "bata": {
+   "_": "bata de laboratorio o médico",
+   "color": "#f7f7f4",
+   "forro": "",
+   "abierta": 0.3,
+   "largo": 1.25,
+   "cuello": "solapa",
+   "cierre": "",
+   "botones": "#c8ccd0",
+   "bolsillos": "parche",
+   "punos": "",
+   "ribete": "",
+   "mangas": "largas",
+   "inflada": 0,
+   "logo": null,
+   "espalda": null,
+   "faja": "",
+   "vuelta": 0,
+   "vuelo": 0.16,
+   "hombreras": false,
+   "cordones": ""
+  },
+  "kimono": {
+   "_": "kimono o yukata",
+   "color": "#2b3a6e",
+   "forro": "",
+   "abierta": 0.5,
+   "largo": 1.85,
+   "cuello": "cruzado",
+   "cierre": "",
+   "botones": "",
+   "bolsillos": false,
+   "punos": "",
+   "ribete": "",
+   "mangas": "anchas",
+   "inflada": 0,
+   "logo": null,
+   "espalda": null,
+   "faja": "#c4303a",
+   "vuelta": 0,
+   "vuelo": 0.05,
+   "hombreras": false,
+   "cordones": ""
+  },
+  "tunica": {
+   "_": "túnica de mago, monje o ángel",
+   "color": "#4a2f7a",
+   "forro": "",
+   "abierta": 0.5,
+   "largo": 1.85,
+   "cuello": "cruzado",
+   "cierre": "",
+   "botones": "",
+   "bolsillos": false,
+   "punos": "",
+   "ribete": "#d9ab3c",
+   "mangas": "anchas",
+   "inflada": 0,
+   "logo": null,
+   "espalda": null,
+   "faja": "#d9ab3c",
+   "vuelta": 0,
+   "vuelo": 0.32,
+   "hombreras": false,
+   "cordones": ""
+  },
+  "frac": {
+   "_": "saco de traje",
+   "color": "#1c1c24",
+   "forro": "",
+   "abierta": 0.24,
+   "largo": 0,
+   "cuello": "solapa",
+   "cierre": "",
+   "botones": "#0c0c10",
+   "bolsillos": false,
+   "punos": "",
+   "ribete": "",
+   "mangas": "largas",
+   "inflada": 0,
+   "logo": null,
+   "espalda": null,
+   "faja": "",
+   "vuelta": 0,
+   "vuelo": 0.16,
+   "hombreras": false,
+   "cordones": ""
+  },
+  "coraza": {
+   "_": "peto de armadura 3D",
+   "color": "#b9c2cf",
+   "adorno": "#d9ab3c",
+   "gema": "",
+   "simbolo": "",
+   "musculos": true
+  },
+  "hombreras": {
+   "_": "hombreras: redonda, picos, placas o pelo",
+   "tipo": "redonda",
+   "color": "#b9c2cf",
+   "adorno": "#d9ab3c",
+   "tam": 1
+  },
+  "brazales": {
+   "_": "protectores de antebrazo",
+   "color": "#b9c2cf",
+   "adorno": "#d9ab3c",
+   "gema": ""
+  },
+  "grebas": {
+   "_": "espinilleras de armadura",
+   "color": "#b9c2cf",
+   "adorno": "#d9ab3c"
+  },
+  "cinto": {
+   "_": "cinturón con hebilla, bolsas y cadena",
+   "color": "#5b6068",
+   "hebilla": "cuadrada",
+   "metal": "#b9bec7",
+   "bolsas": 0,
+   "cadena": false,
+   "simbolo": "",
+   "ancho": 0.2
+  },
+  "pantalones": {
+   "_": "pantalón 3D: recto, campana o globo; largo 0.5 es short",
+   "color": "#2f3e5c",
+   "largo": 1,
+   "ancho": 1.06,
+   "forma": "recto",
+   "ribete": "",
+   "franja": "",
+   "bolsas": false,
+   "rotos": false
+  },
+  "shorts": {
+   "_": "short ancho",
+   "color": "#2f3e5c",
+   "largo": 0.56,
+   "ancho": 1.07,
+   "forma": "recto",
+   "ribete": "",
+   "franja": "",
+   "bolsas": false,
+   "rotos": false
+  },
+  "cargo": {
+   "_": "pantalón cargo",
+   "color": "#5a6048",
+   "largo": 1,
+   "ancho": 1.12,
+   "forma": "recto",
+   "ribete": "",
+   "franja": "",
+   "bolsas": true,
+   "rotos": false
+  },
+  "vestido": {
+   "_": "vestido o falda con vuelo que se mueve con las piernas",
+   "color": "#e8486a",
+   "largo": 1.05,
+   "vuelo": 0.5,
+   "olanes": 0,
+   "tul": "",
+   "orilla": "",
+   "cinta": "",
+   "mono": "atras",
+   "mangas": "",
+   "escote": "redondo",
+   "cuerpo": true,
+   "piernas": "piel",
+   "tablas": 9
+  },
+  "guantes": {
+   "_": "guantes con punta, puño y nudillos (sin dedos)",
+   "color": "#26262c",
+   "punta": "",
+   "puno": "",
+   "nudillos": "",
+   "largo": 0
+  },
+  "tenis": {
+   "_": "tenis con suela, puntera, lengüeta y agujetas",
+   "color": "#c4161f",
+   "suela": "#f7f5f0",
+   "puntera": "",
+   "lengueta": "#ffffff",
+   "agujetas": "#1b1b20",
+   "cana": "alta",
+   "franja": "#f7f5f0",
+   "logo": "",
+   "sueltas": false,
+   "plataforma": 0,
+   "luces": ""
+  },
+  "botas": {
+   "_": "botas: caña 0.25 tobillo, 0.6 media, 1 rodilla",
+   "color": "#3a2a20",
+   "cana": 0.6,
+   "suela": "#17120f",
+   "hebillas": 0,
+   "agujetas": "",
+   "vuelta": "",
+   "pelo": "",
+   "metal": "#b9bec7",
+   "tacon": 0,
+   "plataforma": 0,
+   "puntera": ""
+  },
+  "tacones": {
+   "_": "tacones altos",
+   "color": "#c4161f",
+   "alto": 0.3,
+   "correa": true
+  },
+  "sandalias": {
+   "_": "sandalias o chanclas",
+   "color": "#7a4a28",
+   "suela": "#c9a06a",
+   "tiras": 2
+  },
+  "cola": {
+   "_": "cola viva: gato, zorro, demonio, dragon o conejo",
+   "tipo": "gato",
+   "color": "#2a2228",
+   "punta": "",
+   "tam": 1
+  },
+  "alasDe": {
+   "_": "alas que aletean: angel, murcielago, mariposa, hada, dragon o mecanicas",
+   "tipo": "angel",
+   "color": "#ffffff",
+   "color2": "",
+   "tam": 1,
+   "ritmo": 1
+  },
+  "aura": {
+   "_": "energía alrededor: fuego, electrica, brillos, corazones, sombra o hielo",
+   "tipo": "fuego",
+   "color": "",
+   "tam": 1,
+   "fuerza": 1
+  },
+  "pieza": {
+   "_": "adorno libre hecho con formas (caja, esfera, tubo, trazo SVG, texto...) en cualquier parte del cuerpo",
+   "en": "pecho",
+   "formas": [],
+   "anima": "",
+   "esconde": ""
+  }
+ },
+ "estampados": [
+  "liso",
+  "malla",
+  "red",
+  "tablero",
+  "vichy",
+  "escoces",
+  "rayas",
+  "rayasV",
+  "finas",
+  "diagonal",
+  "lunares",
+  "rombos",
+  "zigzag",
+  "ondas",
+  "escamas",
+  "hexagonos",
+  "ladrillo",
+  "mezclilla",
+  "camuflaje",
+  "vaca",
+  "cebra",
+  "tigre",
+  "leopardo",
+  "galaxia",
+  "marmol",
+  "lava",
+  "tiedye",
+  "acuarela",
+  "lentejuelas",
+  "circuito",
+  "comic",
+  "tejido",
+  "acolchado",
+  "peluche",
+  "rugoso",
+  "vetas"
+ ],
+ "simbolos": [
+  "estrella",
+  "estrella4",
+  "estrella6",
+  "sol",
+  "explosion",
+  "corazon",
+  "rayo",
+  "luna",
+  "gota",
+  "fuego",
+  "calavera",
+  "corona",
+  "escudo",
+  "diamante",
+  "cruz",
+  "equis",
+  "murcielago",
+  "mariposa",
+  "flor",
+  "trebol",
+  "hoja",
+  "pata",
+  "copo",
+  "nota",
+  "ancla",
+  "gato",
+  "conejo",
+  "ojo",
+  "alien",
+  "planeta",
+  "cohete",
+  "espada",
+  "ala",
+  "pez",
+  "circulo",
+  "aro",
+  "triangulo",
+  "cuadro",
+  "hexagono",
+  "rombo",
+  "lagrima",
+  "interrogacion",
+  "exclamacion",
+  "infinito",
+  "paz",
+  "control",
+  "arana"
+ ],
+ "acabados": [
+  "mate",
+  "satin",
+  "seda",
+  "cuero",
+  "vinilo",
+  "metal",
+  "mate_metal",
+  "plastico",
+  "goma",
+  "terciopelo",
+  "neon",
+  "espejo",
+  "cristal",
+  "tul"
+ ],
+ "ojos-mascara": [
+  "arana",
+  "picudos",
+  "redondos",
+  "ovalados",
+  "rasgados",
+  "felices",
+  "triangulo",
+  "corazon",
+  "estrella",
+  "equis",
+  "cuadrados",
+  "visor"
+ ],
+ "partes-del-cuerpo": [
+  "cabeza",
+  "sombrero",
+  "cuello",
+  "pecho",
+  "espalda",
+  "cintura",
+  "hombro-izq",
+  "hombro-der",
+  "hombros",
+  "brazo-izq",
+  "brazo-der",
+  "brazos",
+  "antebrazo-izq",
+  "antebrazo-der",
+  "antebrazos",
+  "mano-izq",
+  "mano-der",
+  "manos",
+  "muslo-izq",
+  "muslo-der",
+  "muslos",
+  "pierna-izq",
+  "pierna-der",
+  "piernas",
+  "pie-izq",
+  "pie-der",
+  "pies"
+ ],
+ "peinados": [
+  "bacon",
+  "long",
+  "short",
+  "bun",
+  "cap",
+  "calvo",
+  "rapado",
+  "degradado",
+  "rizos",
+  "afro",
+  "mohicano",
+  "puas",
+  "despeinado",
+  "emo",
+  "bob",
+  "honguito",
+  "melena",
+  "largo-liso",
+  "coleta",
+  "coletas",
+  "trenzas",
+  "chongos",
+  "samurai",
+  "rastas",
+  "tirabuzones",
+  "de-lado",
+  "copete"
+ ],
+ "ojos-cara": [
+  "normal",
+  "grandes",
+  "chicos",
+  "medio",
+  "enojados",
+  "felices",
+  "arco",
+  "dormidos",
+  "linea",
+  "apretados",
+  "corazon",
+  "estrella",
+  "espiral",
+  "brillo",
+  "llorosos",
+  "equis",
+  "vacios",
+  "luz"
+ ],
+ "bocas-cara": [
+  "sonrisa",
+  "grande",
+  "carcajada",
+  "o",
+  "O",
+  "oChica",
+  "recta",
+  "firme",
+  "triste",
+  "enojo",
+  "lado",
+  "chueca",
+  "onda",
+  "temblor",
+  "dientes",
+  "grito",
+  "malvada",
+  "colmillos",
+  "lengua",
+  "puchero",
+  "asco",
+  "beso",
+  "gatito",
+  "berrido",
+  "baba",
+  "castañeteo"
+ ],
+ "extras-cara": [
+  "lagrimas",
+  "lagrimita",
+  "sudor",
+  "vena",
+  "sonrojo",
+  "sombra",
+  "azul",
+  "verde",
+  "ojeras",
+  "brillos",
+  "zzz",
+  "moco",
+  "curita",
+  "pecas",
+  "cicatriz",
+  "lunar",
+  "maquillaje",
+  "pintura",
+  "tiznado"
+ ],
+ "muebles": {
+  "silla": [
+   "color"
+  ],
+  "mesa": [
+   "color",
+   "ancho",
+   "fondo",
+   "alto"
+  ],
+  "mesa-redonda": [
+   "color",
+   "radio"
+  ],
+  "escritorio": [
+   "color"
+  ],
+  "sofa": [
+   "color",
+   "ancho",
+   "cojin"
+  ],
+  "sillon": [
+   "color",
+   "ancho",
+   "cojin"
+  ],
+  "puff": [
+   "color"
+  ],
+  "banca": [
+   "color"
+  ],
+  "banco": [
+   "color"
+  ],
+  "trono": [
+   "color"
+  ],
+  "librero": [
+   "color",
+   "ancho",
+   "alto",
+   "repisas"
+  ],
+  "repisa": [
+   "color",
+   "ancho"
+  ],
+  "ropero": [
+   "color"
+  ],
+  "comoda": [
+   "color"
+  ],
+  "casilleros": [
+   "color",
+   "cuantos"
+  ],
+  "caja": [
+   "color",
+   "tam"
+  ],
+  "barril": [
+   "color"
+  ],
+  "cofre": [
+   "color",
+   "abierto"
+  ],
+  "maleta": [
+   "color"
+  ],
+  "cama": [
+   "color",
+   "ancho",
+   "madera"
+  ],
+  "cuna": [
+   "color"
+  ],
+  "buro": [
+   "color",
+   "lampara",
+   "apagada"
+  ],
+  "refri": [
+   "color"
+  ],
+  "estufa": [
+   "color"
+  ],
+  "gabinete": [
+   "color",
+   "ancho",
+   "cubierta",
+   "fregadero"
+  ],
+  "tina": [
+   "color"
+  ],
+  "inodoro": [
+   "color"
+  ],
+  "lavamanos": [
+   "color"
+  ],
+  "lampara": [
+   "color",
+   "apagada",
+   "luz",
+   "fuerza"
+  ],
+  "lampara-mesa": [
+   "color",
+   "apagada",
+   "fuerza",
+   "luz"
+  ],
+  "colgante": [
+   "color",
+   "baja",
+   "fuerza"
+  ],
+  "vela": [
+   "color"
+  ],
+  "candelabro": [
+   "color"
+  ],
+  "antorcha": [
+   "color"
+  ],
+  "planta": [
+   "color",
+   "tam",
+   "semilla"
+  ],
+  "florero": [
+   "color",
+   "flores"
+  ],
+  "cuadro": [
+   "color",
+   "ancho",
+   "alto",
+   "altura",
+   "imagen",
+   "texto",
+   "simbolo",
+   "fondo",
+   "tinta",
+   "pintura"
+  ],
+  "poster": [
+   "color",
+   "ancho",
+   "alto",
+   "altura",
+   "imagen",
+   "texto",
+   "simbolo",
+   "fondo",
+   "tinta",
+   "pintura"
+  ],
+  "espejo": [
+   "color",
+   "alto"
+  ],
+  "reloj": [
+   "color",
+   "altura",
+   "hora"
+  ],
+  "alfombra": [
+   "color",
+   "ancho",
+   "fondo",
+   "redonda",
+   "color2"
+  ],
+  "cortina": [
+   "color",
+   "altura",
+   "ancho",
+   "alto"
+  ],
+  "neon": [
+   "color",
+   "alto",
+   "altura",
+   "simbolo",
+   "trazo",
+   "texto",
+   "letra",
+   "fuerza"
+  ],
+  "estatua": [
+   "color"
+  ],
+  "columna": [
+   "color",
+   "alto"
+  ],
+  "trofeo": [
+   "color"
+  ],
+  "tele": [
+   "color",
+   "ancho",
+   "mueble",
+   "imagen",
+   "color2",
+   "apagada",
+   "texto"
+  ],
+  "compu": [
+   "color",
+   "imagen",
+   "color2",
+   "texto"
+  ],
+  "laptop": [
+   "color"
+  ],
+  "bocina": [
+   "color"
+  ],
+  "reflector": [
+   "color",
+   "fuerza"
+  ],
+  "microfono": [
+   "color"
+  ],
+  "piano": [
+   "color"
+  ],
+  "bateria": [
+   "color"
+  ],
+  "arcade": [
+   "color",
+   "texto",
+   "nombre"
+  ],
+  "pelota": [
+   "color",
+   "tam"
+  ],
+  "peluche": [
+   "color"
+  ],
+  "bloques": [
+   "color"
+  ],
+  "globos": [
+   "color",
+   "colores"
+  ],
+  "pastel": [
+   "color",
+   "pisos",
+   "velas"
+  ],
+  "regalo": [
+   "color",
+   "tam",
+   "liston"
+  ],
+  "arbol-navidad": [
+   "color",
+   "alto"
+  ],
+  "guirnalda": [
+   "color",
+   "ancho",
+   "altura",
+   "colores",
+   "fuerza"
+  ],
+  "bandera": [
+   "color",
+   "alto",
+   "colores",
+   "vertical"
+  ],
+  "pizarra": [
+   "color",
+   "ancho",
+   "altura",
+   "texto"
+  ],
+  "libros": [
+   "color",
+   "cuantos"
+  ],
+  "farol": [
+   "color",
+   "apagado",
+   "luz",
+   "fuerza"
+  ],
+  "semaforo": [
+   "color",
+   "luz"
+  ],
+  "senal": [
+   "color",
+   "forma",
+   "texto",
+   "tinta"
+  ],
+  "letrero": [
+   "color",
+   "ancho",
+   "texto",
+   "alto",
+   "colgado",
+   "altura",
+   "tinta"
+  ],
+  "hidrante": [
+   "color"
+  ],
+  "bote": [
+   "color"
+  ],
+  "fuente": [
+   "color"
+  ],
+  "carro": [
+   "color",
+   "perfil"
+  ],
+  "bici": [
+   "color"
+  ],
+  "casa": [
+   "color",
+   "techo",
+   "ancho",
+   "alto",
+   "fondo"
+  ],
+  "puesto": [
+   "color",
+   "texto"
+  ],
+  "tienda": [
+   "color"
+  ],
+  "fogata": [
+   "color",
+   "fuerza"
+  ],
+  "sombrilla": [
+   "color"
+  ],
+  "hamaca": [
+   "color"
+  ],
+  "arbol": [
+   "color",
+   "alto",
+   "semilla",
+   "colores"
+  ],
+  "pino": [
+   "color",
+   "alto",
+   "semilla",
+   "nieve"
+  ],
+  "palmera": [
+   "color",
+   "alto",
+   "semilla"
+  ],
+  "arbusto": [
+   "color",
+   "tam",
+   "semilla"
+  ],
+  "flores": [
+   "color",
+   "colores",
+   "radio",
+   "cuantas"
+  ],
+  "roca": [
+   "color",
+   "tam",
+   "semilla"
+  ],
+  "hongo": [
+   "color",
+   "tam",
+   "brilla"
+  ],
+  "tronco": [
+   "color",
+   "largo"
+  ],
+  "calabaza": [
+   "color",
+   "tam",
+   "cara"
+  ],
+  "muneco-nieve": [
+   "color"
+  ],
+  "nube": [
+   "color",
+   "tam"
+  ],
+  "cristal": [
+   "color",
+   "tam"
+  ],
+  "cerca": [
+   "color",
+   "largo",
+   "alto",
+   "estilo"
+  ],
+  "lapida": [
+   "color",
+   "texto"
+  ],
+  "ataud": [
+   "color"
+  ],
+  "portal": [
+   "color"
+  ],
+  "caldero": [
+   "color"
+  ],
+  "escalera": [
+   "color",
+   "escalones",
+   "ancho",
+   "material"
+  ],
+  "puerta": [
+   "color"
+  ],
+  "taza": [
+   "color"
+  ],
+  "plato": [
+   "color",
+   "comida"
+  ],
+  "pizza": [
+   "color"
+  ]
+ },
+ "suelos": [
+  "pasto",
+  "pasto-seco",
+  "tierra",
+  "arena",
+  "nieve",
+  "piedra",
+  "asfalto",
+  "baldosa",
+  "madera",
+  "rosa",
+  "alien",
+  "luna",
+  "lava",
+  "nubes",
+  "hielo"
+ ],
+ "horas": [
+  "dia",
+  "amanecer",
+  "atardecer",
+  "noche",
+  "nublado",
+  "tormenta",
+  "rosa",
+  "alien",
+  "infierno",
+  "terror",
+  "espacio"
+ ],
+ "ambientes": [
+  "dia",
+  "noche",
+  "oficina",
+  "calido",
+  "neon",
+  "terror",
+  "romantico",
+  "magico"
+ ],
+ "emociones": [
+  "neutro",
+  "feliz",
+  "alegre",
+  "risa",
+  "amor",
+  "picaro",
+  "triste",
+  "llanto",
+  "llanto-feliz",
+  "dolor",
+  "cansado",
+  "enojo",
+  "sorpresa",
+  "susto",
+  "miedo",
+  "duda",
+  "nervioso",
+  "verguenza",
+  "asco",
+  "confundido",
+  "orgulloso",
+  "desprecio",
+  "furia",
+  "grito",
+  "panico",
+  "ilusion",
+  "suplica",
+  "aburrido",
+  "dormido",
+  "pensativo",
+  "guino",
+  "coqueto",
+  "malvado",
+  "llanto-fuerte",
+  "alivio",
+  "mareado",
+  "hambre",
+  "serio",
+  "determinado",
+  "celos",
+  "decepcion",
+  "burla",
+  "risa-llanto",
+  "carcajada",
+  "frio",
+  "enfermo",
+  "poder",
+  "incredulo",
+  "tierno",
+  "sospecha",
+  "en-blanco",
+  "muerto",
+  "estrellas",
+  "pena",
+  "llorando",
+  "picardia",
+  "vampiro"
+ ],
+ "poses": [
+  "pie",
+  "camina",
+  "camina-triste",
+  "corre",
+  "sentado",
+  "sentado-triste",
+  "cara-en-manos",
+  "cabizbajo",
+  "saluda",
+  "celebra",
+  "victoria",
+  "salta",
+  "baila",
+  "senala",
+  "heroe",
+  "brazos-abiertos",
+  "tapa-boca",
+  "llama",
+  "mira-celular",
+  "canta",
+  "toca",
+  "golpea",
+  "guardia",
+  "espada",
+  "escribe",
+  "niega",
+  "flota",
+  "nada",
+  "zombi",
+  "acostado",
+  "ofrece",
+  "alto",
+  "agachado",
+  "acaricia",
+  "abraza",
+  "abraza-agachado",
+  "reza",
+  "manos-cintura",
+  "salto-heroe",
+  "aterriza",
+  "brazos-cruzados",
+  "pensando",
+  "se-rinde",
+  "puno-arriba",
+  "asoma",
+  "cae",
+  "vuela",
+  "ataca"
+ ],
+ "encuadres": [
+  "primerisimo",
+  "primer",
+  "medio",
+  "americano",
+  "entero",
+  "dos",
+  "grupo",
+  "espalda",
+  "general",
+  "detalle"
+ ],
+ "detalles": [
+  "celular:pov",
+  "celular",
+  "libro",
+  "taza",
+  "vaso",
+  "cajaAnillo",
+  "anillo",
+  "foto",
+  "foto:pov",
+  "flores",
+  "rosa",
+  "helado",
+  "palomitas",
+  "microfono",
+  "llave",
+  "paraguas",
+  "reloj",
+  "pulsera"
+ ],
+ "sonidos": [
+  "brillo",
+  "camara",
+  "campana",
+  "cascabel",
+  "cencerro",
+  "cohete",
+  "gaviota",
+  "golpe",
+  "jadeo",
+  "ladrido",
+  "latido",
+  "maullido",
+  "notificacion",
+  "pajaro",
+  "papel",
+  "paso",
+  "puerta",
+  "punetazo",
+  "quejido",
+  "rasga",
+  "silbido",
+  "subida",
+  "suspiro",
+  "timbre",
+  "toca-puerta",
+  "trueno",
+  "vaca",
+  "vibra",
+  "whoosh",
+  "whoosh2"
+ ],
+ "musica": [
+  "triste",
+  "tierna",
+  "alegre",
+  "epica",
+  "suspenso",
+  "romantica",
+  "ninguna"
+ ]
+}

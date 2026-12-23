@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>Estudio</title><body style="margin:0;background:#000"><canvas id="c"></canvas>
+<script src="motor/three.min.js"></script>
+<script src="motor/roblox.js"></script>
+<script src="motor/pelos.js"></script>
+<script src="motor/nucleo.js"></script>
+<script src="motor/luz.js"></script>
+<script src="motor/materiales.js"></script>
+<script src="motor/avatar.js"></script>
+<script src="motor/clima.js"></script>
+<script src="motor/kit.js"></script>
+<script src="motor/telas.js"></script>
+<script src="motor/caras.js"></script>
+<script src="motor/correas.js"></script>
+<script src="motor/iphone.js"></script>
+<script src="motor/manos.js"></script>
+<script src="motor/accesorios.js"></script>
+<script src="motor/ropero.js"></script>
+<script src="motor/vestir_animales.js"></script>
+<script src="motor/animales.js"></script>
+<script src="motor/perro.js"></script>
+<script src="motor/naturaleza.js"></script>
+<script src="motor/ciudad.js"></script>
+<script src="motor/lugares1.js"></script>
+<script src="motor/lugares2.js"></script>
+<script src="motor/lugares3.js"></script>
+<script src="motor/muebles.js"></script>
+<script src="motor/lugares4.js"></script>
+<script src="motor/director.js"></script>
+<script src="motor/reparto.js"></script>
+<script src="motor/escenarios.js"></script>
+<script>{ const q = new URLSearchParams(location.search); EST.ASPECTO = (+q.get("w") || 1080) / (+q.get("h") || 1920); }</script>
+<script src="motor/historia.js"></script>
+<script src="biblioteca/indice.js" onerror="0"></script>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search), js = (u) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = () => no(new Error("no encuentro " + u)); document.head.appendChild(s); });
+  if (q.get("guion")) await js("/p/" + q.get("guion"));
+  else {
+    const J = async (n, op) => { const r = await fetch("/p/" + n); if (!r.ok) { if (op) return null; throw new Error("falta " + n + " en el proyecto"); } return r.json(); };
+    for (const f of window.BIBLIO?.js || []) { await js("biblioteca/js/" + f); window.EXTRA = undefined; } const H = await J("historia.json"), TI = await J("tiempos.json"); if ((await fetch("/p/extra.js")).ok) await js("/p/extra.js");
+    const IM = {}, busca = (o) => { if (o && typeof o === "object") { for (const k in o) if (k === "imagen" && typeof o[k] === "string") IM[o[k]] = null; else busca(o[k]); } }; busca(H); { const P = window.BIBLIO?.personajes || {}, us = new Set(), v = (n) => { if (P[n] && !us.has(n)) { us.add(n); busca(P[n]); v(P[n].base); } }; Object.values(H.personajes || {}).forEach((d) => v(d.base)); (H.escenas || []).forEach((e) => busca(window.BIBLIO?.lugares?.[e.escenario])); }
+    await Promise.all(Object.keys(IM).map((u) => new Promise((ok) => { const i = new Image(); i.onload = () => { IM[u] = i; ok(); }; i.onerror = () => { console.log("AVISO falta la imagen " + u); ok(); }; i.src = u.startsWith("bib/") ? "biblioteca/img/" + u.slice(4) : "/p/" + u; })));
+    EST.IMAGENES = IM; window.GUION = EST.historia(H, TI, IM); if (window.EXTRA?.preparar) window.GUION.preparar = window.EXTRA.preparar;
+  }
+  await EST.preparar(window.GUION, +q.get("w") || 1080, +q.get("h") || 1920); window.LISTO = true;
+})();
+</script></body>

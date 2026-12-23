@@ -1,0 +1,20 @@
+{
+  "titulo": "Mi historia",
+  "idioma": "es",
+  "personajes": {
+    "ella": { "base": "bacona", "voz": { "tts": "mac" } },
+    "el": { "base": "bacon", "voz": { "tts": "mac" } }
+  },
+  "musica": { "animo": "tierna" },
+  "escenas": [
+    {
+      "escenario": "parque-en-otono",
+      "con": { "ella": { "emocion": "triste" }, "el": { "emocion": "neutro" } },
+      "planos": [
+        { "id": "lugar", "encuadre": "general", "quien": ["ella", "el"], "camara": "acerca", "dur": 1.8 },
+        { "id": "ella1", "encuadre": "medio", "de": "ella", "dice": [["ella", "¿Por qué no me lo dijiste?"]] },
+        { "id": "el1", "encuadre": "primer", "de": "el", "camara": "acerca-suave", "dice": [["el", "Porque tenía miedo de perderte."]], "con": { "el": { "cambia": [["palabra:miedo", { "emocion": "triste", "vista": "abajo" }]] } } }
+      ]
+    }
+  ]
+}
