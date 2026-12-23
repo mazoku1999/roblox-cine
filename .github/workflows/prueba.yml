@@ -1,5 +1,5 @@
 name: Mac, Windows y Linux
-on: { push: { branches: [main, prueba] }, workflow_dispatch: {} }
+on: { push: { branches: [main] }, workflow_dispatch: {} }
 jobs:
   prueba:
     strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest, macos-latest] } }
@@ -23,9 +23,6 @@ jobs:
       - run: mkdir -p "mi video" && cp .github/prueba/historia.json "mi video/" && $E requisitos
       - run: $E validar "mi video" && $E voces "mi video" --borrador
       - run: time $E cuadros "mi video" --por 1
-      - if: runner.os == 'Linux'
-        run: |
-          for m in 1 0; do echo "ESTUDIO_CPU=$m"; time ESTUDIO_CPU=$m LIBGL_ALWAYS_SOFTWARE=1 node skills/roblox-cine/scripts/render.mjs foto "mi video" --t 0.3,0.6 --muestras 7 --escala 0.36 --salida "mi video/pruebas/v$m" | grep -E "dibuja|s$|ERROR"; done
       - run: time $E borrador "mi video" --muestras 4
       - run: $E revisar "mi video" --borrador
       - if: always()

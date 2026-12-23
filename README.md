@@ -1,5 +1,7 @@
 # roblox-cine
 
+Probada en Mac, Windows y Linux.
+
 Skill para agentes de IA que hace imágenes y videos de historias con personajes de bloques, con calidad de cine: ropa a partir de una imagen, expresiones, lugares a medida, cámara, voces con la boca sincronizada, música y efectos. Todo se dibuja en 3D por código.
 
 ## Instalar
