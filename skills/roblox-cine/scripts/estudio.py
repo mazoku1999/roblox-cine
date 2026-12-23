@@ -193,7 +193,7 @@ def video(proy, mu, esc, crf, sub, sal, obreros, rapido=False):
     import subtitulos; donde = None
     if H.get("subtitulos") or subtitulos.letreros(H): s = subtitulos.hacer(proy).resolve(); donde = s.parent; a += ["-vf", f"ass={s.name}", "-c:v", "libx264", "-preset", "veryfast" if rapido else "slow", "-crf", str(crf), "-pix_fmt", "yuv420p"]
     else: a += ["-c:v", "copy"]
-    r = corre(a + ["-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", str(sal.resolve())], cwd=donde); r.returncode and sys.exit(r.stderr[-800:]); print(f"Video: {sal} · {T['dur']:.1f} s · {sal.stat().st_size / 1e6:.0f} MB · {(time.time() - t0) / 60:.1f} min")
+    r = corre(a + ["-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", str(sal.resolve())], cwd=donde); donde and r.returncode and "No such filter" in r.stderr and sys.exit("Tu ffmpeg no puede poner subtítulos ni letreros. Corre «requisitos» para ver cómo arreglarlo, o quita \"subtitulos\" y \"letrero\". Los planos ya están hechos y no se repiten."); r.returncode and sys.exit(r.stderr[-800:]); print(f"Video: {sal} · {T['dur']:.1f} s · {sal.stat().st_size / 1e6:.0f} MB · {(time.time() - t0) / 60:.1f} min")
 def nombre(H): return re.sub(r'[/:\\*?"<>|]', "-", H.get("titulo", "video")).strip(" .-") or "video"
 
 def revisar(proy, bor=False):
