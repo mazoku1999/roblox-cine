@@ -7,7 +7,8 @@ import http from "node:http"; import fs from "node:fs"; import path from "node:p
 import { spawn, execSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 const RAIZ = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const [modo, guion, ...resto] = process.argv.slice(2);
-const PROY = path.resolve(guion.endsWith(".js") ? path.dirname(guion) : guion), ES_JS = guion.endsWith(".js") ? path.basename(guion) : "";
+const WIN = process.platform === "win32", MAC = process.platform === "darwin";
+const PROY = path.resolve(!guion ? "." : guion.endsWith(".js") ? path.dirname(guion) : guion), ES_JS = guion?.endsWith(".js") ? path.basename(guion) : "";
 const op = {}; for (let i = 0; i < resto.length; i++) if (resto[i].startsWith("--")) { const k = resto[i].slice(2); op[k] = resto[i + 1] && !resto[i + 1].startsWith("--") ? resto[++i] : true; }
 const num = (k, d) => (op[k] === undefined ? d : +op[k]);
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
@@ -18,31 +19,36 @@ const srv = http.createServer((q, r) => {
   r.setHeader("content-type", TIPOS[path.extname(f)] || "application/octet-stream"); r.setHeader("cache-control", "no-store"); fs.createReadStream(f).pipe(r);
 });
 await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); const puerto = srv.address().port;
+// navegador: variable CHROME, los que bajan otras herramientas, o el instalado (Chrome, Edge, Chromium)
 function buscarChrome() {
-  if (process.env.CHROME) return process.env.CHROME;
-  const base = path.join(os.homedir(), ".cache/hyperframes/chrome/chrome-headless-shell");
-  if (fs.existsSync(base)) { const c = fs.readdirSync(base).sort().reverse().map((d) => path.join(base, d, "chrome-headless-shell-mac-arm64/chrome-headless-shell")).find((p) => fs.existsSync(p)); if (c) return c; }
-  return ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/snap/bin/chromium"].find((p) => fs.existsSync(p)) || "chromium";
+  if (process.env.CHROME) return process.env.CHROME; const h = os.homedir(), E = process.env, exe = WIN ? ".exe" : "", hay = (p) => fs.existsSync(p);
+  const NOM = new Set(["chrome-headless-shell" + exe, "headless_shell" + exe, "chrome" + exe, "Google Chrome for Testing", "Chromium"]), busca = (d, n) => { if (n < 0 || !hay(d)) return null; const L = fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? 1 : -1)); for (const f of L) if (f.isFile() && NOM.has(f.name)) return path.join(d, f.name); for (const f of L) if (f.isDirectory()) { const r = busca(path.join(d, f.name), n - 1); if (r) return r; } return null; };
+  for (const d of [path.join(h, ".cache/hyperframes/chrome/chrome-headless-shell"), path.join(h, ".cache/puppeteer/chrome-headless-shell")]) { const r = busca(d, 3); if (r) return r; }
+  const I = WIN ? [E.ProgramFiles, E["ProgramFiles(x86)"], E.LOCALAPPDATA].filter(Boolean).flatMap((d) => [path.join(d, "Google/Chrome/Application/chrome.exe"), path.join(d, "Microsoft/Edge/Application/msedge.exe"), path.join(d, "Chromium/Application/chrome.exe")]) : MAC ? ["Google Chrome", "Microsoft Edge", "Chromium", "Brave Browser"].map((n) => `/Applications/${n}.app/Contents/MacOS/${n}`) : (E.PATH || "").split(":").concat("/usr/bin", "/snap/bin").flatMap((d) => ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"].map((n) => path.join(d, n)));
+  return I.find(hay) || [path.join(h, ".cache/puppeteer/chrome"), E.PLAYWRIGHT_BROWSERS_PATH, path.join(h, ".cache/ms-playwright"), path.join(h, "Library/Caches/ms-playwright"), E.LOCALAPPDATA && path.join(E.LOCALAPPDATA, "ms-playwright")].filter(Boolean).map((d) => busca(d, 5)).find(Boolean) || null;
 }
-const perfil = fs.mkdtempSync(path.join(os.tmpdir(), "estudio-"));
-const ch = spawn(buscarChrome(), ["--headless", ...(process.platform !== "darwin" || process.env.ESTUDIO_CPU ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox"] : ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]), "--remote-debugging-port=0", "--user-data-dir=" + perfil, "--no-first-run", "--disable-component-update", "--disable-background-networking", "--disk-cache-size=1", "--disable-gpu-shader-disk-cache", "--disable-gpu-watchdog", "--window-size=400,700", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
-const cerrar = (c) => { try { ch.kill("SIGKILL"); } catch {} srv.close(); setTimeout(() => { try { fs.rmSync(perfil, { recursive: true, force: true }); } catch {} process.exit(c); }, 250); };
-process.on("SIGINT", () => cerrar(1));
-const wsNav = await new Promise((ok, no) => { let s = ""; ch.stderr.on("data", (d) => { s += d; const m = s.match(/ws:\/\/[^\s]+/); if (m) ok(m[0]); }); setTimeout(() => no(new Error("Chrome no arrancó: " + s.slice(0, 400))), 20000); });
-const hp = new URL(wsNav).host; const lista = await (await fetch(`http://${hp}/json`)).json();
-const ws = new WebSocket(lista.find((x) => x.type === "page").webSocketDebuggerUrl); await new Promise((ok) => (ws.onopen = ok));
-let id = 0; const esp = new Map(); let fallo = null;
-ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && esp.has(m.id)) { esp.get(m.id)(m); esp.delete(m.id); } else if (m.method === "Runtime.consoleAPICalled") { const t = m.params.args.map((a) => a.value ?? a.description ?? "").join(" "); if (!/deprecated with r150/.test(t)) console.log("  ·", t.slice(0, t.startsWith("CATALOGO") ? 1e6 : 1800)); } else if (m.method === "Runtime.exceptionThrown") { fallo = m.params.exceptionDetails; console.log("  ERROR", (fallo.exception?.description || fallo.text).slice(0, 900)); } };
+const nav = buscarChrome(); if (modo === "navegador") { if (nav) console.log(nav); srv.close(); process.exit(nav ? 0 : 1); } if (!nav) { console.log("ERROR No encontré Chrome, Edge ni Chromium. Instala uno o indica su ruta en la variable CHROME."); process.exit(1); }
+// tarjeta gráfica primero; si no hay o falla, dibuja con el procesador
+const SOFT = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"], MODOS = process.env.ESTUDIO_CPU === "1" ? [SOFT] : MAC ? [["--use-angle=metal"], SOFT] : WIN ? [["--use-angle=d3d11"], SOFT] : [["--use-angle=gl-egl"], ["--use-angle=vulkan", "--enable-features=Vulkan"], SOFT];
+let ch, perfil, ws, id = 0, fallo = null, CPU = false; const esp = new Map(), borra = (d) => { try { fs.rmSync(d, { recursive: true, force: true, maxRetries: 3 }); } catch {} };
+const cerrar = (c) => { try { ch.kill("SIGKILL"); } catch {} srv.close(); setTimeout(() => { borra(perfil); process.exit(c); }, 250); }; process.on("SIGINT", () => cerrar(1));
 const cdp = (method, params = {}) => new Promise((ok) => { const i = ++id; esp.set(i, ok); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (expression) => { const m = await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (m.result?.exceptionDetails) throw new Error(m.result.exceptionDetails.exception?.description || m.result.exceptionDetails.text); return m.result?.result?.value; };
+const abrir = async (extra) => {
+  perfil = fs.mkdtempSync(path.join(os.tmpdir(), "estudio-")); const p = (ch = spawn(nav, ["--headless", ...extra, "--enable-gpu", "--ignore-gpu-blocklist", ...(MAC || WIN ? [] : ["--no-sandbox", "--disable-dev-shm-usage"]), "--remote-debugging-port=0", "--user-data-dir=" + perfil, "--no-first-run", "--disable-component-update", "--disable-background-networking", "--disk-cache-size=1", "--disable-gpu-shader-disk-cache", "--disable-gpu-watchdog", "--window-size=400,700", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] }));
+  const wsNav = await new Promise((ok, no) => { let s = ""; p.on("error", no); p.on("exit", () => no(new Error("el navegador se cerró: " + s.slice(-300)))); p.stderr.on("data", (d) => { s += d; const m = s.match(/ws:\/\/[^\s]+/); if (m) ok(m[0]); }); setTimeout(() => no(new Error("el navegador no arrancó: " + s.slice(-300))), 60000); });
+  const hp = new URL(wsNav).host; let pg; for (let i = 0; i < 50 && !pg; i++) { pg = (await (await fetch(`http://${hp}/json`)).json()).find((x) => x.type === "page"); pg || (await new Promise((r) => setTimeout(r, 100))); } ws = new WebSocket(pg.webSocketDebuggerUrl); await new Promise((ok) => (ws.onopen = ok));
+ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && esp.has(m.id)) { esp.get(m.id)(m); esp.delete(m.id); } else if (m.method === "Runtime.consoleAPICalled") { const t = m.params.args.map((a) => a.value ?? a.description ?? "").join(" "); if (!/deprecated with r150/.test(t)) console.log("  ·", t.slice(0, t.startsWith("CATALOGO") ? 1e6 : 1800)); } else if (m.method === "Runtime.exceptionThrown") { fallo = m.params.exceptionDetails; console.log("  ERROR", (fallo.exception?.description || fallo.text).slice(0, 900)); } };
+  const g = await ev(`(() => { const c = document.createElement("canvas").getContext("webgl2"); if (!c) return ""; const d = c.getExtension("WEBGL_debug_renderer_info"); return String(d ? c.getParameter(d.UNMASKED_RENDERER_WEBGL) : "webgl2") + (c.getExtension("EXT_color_buffer_float") ? "" : " SINFLOAT"); })()`); if (!g || g.includes("SINFLOAT")) throw new Error("sin WebGL 2 (" + (g || "nada") + ")"); return g; };
+let tarjeta = ""; for (const m of MODOS) { try { tarjeta = await abrir(m); break; } catch (e) { try { ch.kill("SIGKILL"); } catch {} borra(perfil); if (m === MODOS[MODOS.length - 1]) { console.log("ERROR No pude dibujar en 3D: " + e.message); process.exit(1); } } } CPU = /swiftshader|llvmpipe|software|basic render/i.test(tarjeta); console.log("dibuja con:", tarjeta);
 await cdp("Runtime.enable"); await cdp("Network.enable"); await cdp("Network.setCacheDisabled", { cacheDisabled: true }); await cdp("Page.enable");
 const FORMATO = { vertical: [1080, 1920], horizontal: [1920, 1080], cuadrado: [1080, 1080], "4:5": [1080, 1350] }; let F0 = FORMATO.vertical; try { F0 = FORMATO[JSON.parse(fs.readFileSync(path.join(PROY, "historia.json"), "utf8")).formato] || F0; } catch {}
 const esc = num("escala", 1), W = Math.round(num("ancho", F0[0]) * esc / 2) * 2, H = Math.round(num("alto", F0[1]) * esc / 2) * 2;
 try {
   await cdp("Page.navigate", { url: `http://127.0.0.1:${puerto}/pagina.html?guion=${encodeURIComponent(ES_JS)}&w=${W}&h=${H}` });
-  for (let i = 0; i < 600; i++) { await new Promise((r) => setTimeout(r, 100)); if (await ev("!!window.LISTO")) break; if (fallo) throw new Error("falló la página"); }
+  for (let i = 0; i < (CPU ? 9000 : 1200); i++) { await new Promise((r) => setTimeout(r, 100)); if (await ev("!!window.LISTO")) break; if (fallo) throw new Error("falló la página"); }
   const info = await ev("JSON.stringify(EST.info())"); const I = JSON.parse(info); console.log("guion:", info);
-  const N = num("muestras", modo === "foto" ? 16 : 48);
+  const N0 = num("muestras", modo === "foto" ? 16 : 48), N = CPU && process.env.ESTUDIO_CALIDAD !== "alta" ? Math.max(2, Math.round(N0 * 0.3)) : N0; // con el procesador, menos muestras por cuadro
   if (modo === "foto") {
     const dir = path.resolve(op.salida || "pruebas/foto") + (String(op.salida || "").endsWith("/") ? "/" : ""); fs.mkdirSync(dir.endsWith("/") ? dir : path.dirname(dir), { recursive: true });
     const lista = op.escenas ? (op.escenas === true || op.escenas === "todas" ? I.planos.map((_, i) => i) : String(op.escenas).split(",").flatMap((x) => { const [a, b] = x.split("-").map(Number); return b === undefined ? [a] : Array.from({ length: b - a + 1 }, (_, i) => a + i); })).filter((i) => i < I.planos.length).map((i) => i + 0.5) : String(op.t ?? "0").split(",").map(Number);

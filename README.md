@@ -12,9 +12,13 @@ O copia la carpeta `skills/roblox-cine` a la carpeta de skills de tu agente (`~/
 
 ## Requisitos
 
-- Chrome o Chromium, `ffmpeg`, Node 22 o más nuevo, y Python 3.10 o más nuevo con `pip install numpy scipy pillow`.
-- Hecha y probada en Mac con chip Apple. En Linux es experimental: sin tarjeta gráfica dibuja con el procesador, mucho más lento, y las voces gratis de prueba (`say`) solo existen en Mac.
-- Si no encuentra Chrome, indica su ruta con la variable `CHROME`.
+Mac, Windows o Linux, con Chrome (o Edge o Chromium), ffmpeg, Node 22 y Python 3.10 o más nuevo con `numpy scipy pillow`. Este comando revisa qué falta y cómo instalarlo:
+
+```bash
+python3 skills/roblox-cine/scripts/estudio.py requisitos
+```
+
+En Windows es `python` en lugar de `python3`. Sin tarjeta gráfica también funciona, pero dibuja con el procesador y es mucho más lento.
 
 ## Aviso
 

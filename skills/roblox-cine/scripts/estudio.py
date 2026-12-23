@@ -11,6 +11,7 @@
   referencia <imagen> [hoja.jpg]          colores por zona y detalles ampliados de una imagen que pasó el usuario
   compara <proyecto> <personaje> <imagen> el personaje junto a su referencia
   guarda <proyecto> personaje <id> [nombre] | lugar <escena> <nombre>   a la biblioteca, para otros videos
+  requisitos                              revisa si la computadora tiene lo necesario y cómo instalarlo
   biblioteca                              lo que ya está guardado
   borrador <proyecto>                     video chico y rápido con sonido
   final <proyecto> [--muestras 60]        video de 1080x1920 (solo rehace los planos que cambiaron)
@@ -19,6 +20,8 @@
   catalogo [escenarios|personajes|accesorios|animales|poses|emociones|sonidos|...]"""
 import argparse, concurrent.futures as cf, difflib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
+if os.name == "nt" and not sys.flags.utf8_mode and __name__ == "__main__": sys.exit(subprocess.call([sys.executable, "-X", "utf8", *sys.argv]))      # acentos en Windows
+if "requisitos" in sys.argv[1:2] and __name__ == "__main__": sys.path.insert(0, str(Path(__file__).resolve().parent)); import requisitos; sys.exit(requisitos.revisa())
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comun import *
 import biblioteca
@@ -135,7 +138,7 @@ def cuadros(proy, solo=None, por=3, esc=0.42, mu=16):
         if solo and p["id"] not in solo: continue
         for u in U: L.append((p["id"], round((p["t0"] + p["dur"] * u) * FPS) / FPS))
     if not L: sys.exit("No hay planos con esos nombres.")
-    n = min(3, len(L)); G = [L[k::n] for k in range(n)]
+    n = a_la_vez(3, len(L)); G = [L[k::n] for k in range(n)]
     if not solo: [f.unlink() for f in d.glob("c-*.jpg")]                                    # cuadros de la tanda anterior
     with cf.ThreadPoolExecutor(n) as ex: R = list(ex.map(lambda g: nodo(["foto", proy, "--t", ",".join(f"{t:.5f}" for _, t in g), "--muestras", str(mu), "--escala", str(esc), "--salida", str(d / "c")]), G))
     m = "\n".join(dict.fromkeys(l.strip() for _, x in R for l in x.splitlines())); m and print(m)
@@ -144,24 +147,27 @@ def cuadros(proy, solo=None, por=3, esc=0.42, mu=16):
     s = Path(proy) / "pruebas" / ("hoja-parcial.jpg" if solo else "hoja.jpg"); hoja(F, s, min(8, len(L)) if por == 1 else min(9, 3 * por, len(L)), 300, [f"{i} · {t:.1f}s" for i, t in L]); print(f"Hoja: {s} ({len(L)} cuadros)")
 
 def imagenes(proy, solo=None, mu=128):
-    T = asegura(proy); d = Path(proy) / "imagenes"; d.mkdir(exist_ok=True); L = [(p["id"], round((p["t0"] + p["dur"] * 0.5) * FPS) / FPS) for p in T["planos"] if not solo or p["id"] in solo]; L or sys.exit("No hay planos con esos nombres."); n = min(2, len(L)); G = [L[k::n] for k in range(n)]
+    T = asegura(proy); d = Path(proy) / "imagenes"; d.mkdir(exist_ok=True); L = [(p["id"], round((p["t0"] + p["dur"] * 0.5) * FPS) / FPS) for p in T["planos"] if not solo or p["id"] in solo]; L or sys.exit("No hay planos con esos nombres."); n = a_la_vez(2, len(L)); G = [L[k::n] for k in range(n)]
     with cf.ThreadPoolExecutor(n) as ex: R = list(ex.map(lambda g: nodo(["foto", proy, "--t", ",".join(f"{t:.5f}" for _, t in g), "--muestras", str(mu), "--salida", str(d / "_")]), G))
     for i, t in L:
         f = d / f"_-{t:.3f}.jpg"; f.exists() or sys.exit(f"No salió {i}: " + " ".join(m for _, m in R)); f.replace(d / f"{i}.jpg"); print(f"Imagen: {d / (i + '.jpg')}")
 
+def enlaza(a, b):
+    try: b.symlink_to(a, target_is_directory=a.is_dir())
+    except OSError: shutil.copytree(a, b) if a.is_dir() else shutil.copy(a, b)      # Windows sin permiso para enlaces
 CARAS = ["neutro", "feliz", "risa", "triste", "enojo", "sorpresa", "miedo", "picaro"]
 def ficha(proy, quien=None, caras=False, grande=False, mu=None):
     """Hoja de un personaje sin tener que escribir planos: vistas del cuerpo o sus emociones."""
     H = historia(proy); per = H.get("personajes", {}); ids = quien or [q for q, d in per.items() if not d.get("animal")]; mal = [q for q in ids if q not in per]; mal and sys.exit(f"No están en personajes: {', '.join(mal)}")
     d = Path(proy) / "pruebas" / "_ficha"; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
     for f in Path(proy).iterdir():
-        if f.name not in ("historia.json", "tiempos.json", "pruebas", "imagenes", "final", "voces", "sonido"): (d / f.name).symlink_to(f.resolve())
+        if f.name not in ("historia.json", "tiempos.json", "pruebas", "imagenes", "final", "voces", "sonido"): enlaza(f.resolve(), d / f.name)
     lis = caras if isinstance(caras, list) else CARAS if caras else []; E = []
     for n, q in enumerate(ids):
         v = lambda s, enc, **k: dict({"id": f"{q}-{s}", "encuadre": enc, "de": q, "camara": "fija", "dur": 1, "entra": "corte", "sale": "corte"}, **k); m = lambda g, **k: {q: dict({"mira": g, "pose": "pie"}, **k)}
         P = [v(c if isinstance(c, str) else f"cara{i + 1}", "primer", cerca=1.12, con=m(8, emocion=c)) for i, c in enumerate(lis)] if lis else [v("frente", "entero", con=m(14)), v("lado", "entero", con=m(66)), v("espalda", "entero", con=m(180)), v("cara", "primer", con=m(16)), v("pies", "entero", cerca=2.3, corre=[0, -0.6], con=m(24))]
         E.append({"lugar": "estudio", "op": {"color": "#aab4c4"}, "marca": [0, 0], "planos": P})
-    (d / "historia.json").write_text(json.dumps({"titulo": "ficha", "personajes": per, "musica": "ninguna", "escenas": E}, ensure_ascii=False)); T = asegura(d); L = [(p["id"], round((p["t0"] + p["dur"] * 0.5) * FPS) / FPS) for p in T["planos"]]; n = min(3, len(L)); G = [L[k::n] for k in range(n)]
+    (d / "historia.json").write_text(json.dumps({"titulo": "ficha", "personajes": per, "musica": "ninguna", "escenas": E}, ensure_ascii=False)); T = asegura(d); L = [(p["id"], round((p["t0"] + p["dur"] * 0.5) * FPS) / FPS) for p in T["planos"]]; n = a_la_vez(3, len(L)); G = [L[k::n] for k in range(n)]
     with cf.ThreadPoolExecutor(n) as ex: R = list(ex.map(lambda g: nodo(["foto", str(d), "--t", ",".join(f"{t:.5f}" for _, t in g), "--muestras", str(mu or (64 if grande else 12)), "--escala", "0.7" if grande else "0.36", "--salida", str(d / "c")]), G))
     m = "\n".join(dict.fromkeys(l.strip() for _, x in R for l in x.splitlines() if "sale del cuadro" not in l)); m and print(m); F = [d / f"c-{t:.3f}.jpg" for _, t in L]; falta = [f for f in F if not f.exists()]; falta and sys.exit("Algún cuadro no salió (mira los mensajes de arriba).")
     s = Path(proy) / "pruebas" / ("caras.jpg" if lis else "ficha.jpg"); col = min(8, len(lis)) if lis else (5 if len(ids) < 3 else 10); hoja(F, s, col, 520 if grande and col < 8 else 380 if len(L) <= 5 else 230, [i for i, _ in L]); print(f"Ficha: {s}"); return {i: f for (i, _), f in zip(L, F)}
@@ -178,17 +184,17 @@ def video(proy, mu, esc, crf, sub, sal, obreros, rapido=False):
     def uno(c):
         k, i, a, b, f = c; tmp = f.with_suffix(".tmp.mp4"); co, m = nodo(["video", proy, "--muestras", str(mu), "--escala", str(esc), "--crf", str(crf), "--desde", f"{a / FPS:.5f}", "--hasta", f"{b / FPS:.5f}", "--salida", str(tmp)] + (["--rapido"] if rapido else []))
         if co or not tmp.exists() or tmp.stat().st_size < 1000: return i, b - a, m or "no salió el video"
-        tmp.rename(f); return i, b - a, m if "ERROR" in m else ""
+        tmp.replace(f); return i, b - a, m if "ERROR" in m else ""
     with cf.ThreadPoolExecutor(obreros) as ex2:
         for r in cf.as_completed([ex2.submit(uno, c) for c in sorted(falta, key=lambda c: c[2] - c[3])]):
             i, n, m = r.result(); hecho += n; s = time.time() - t0; print(f"  {i} listo · {hecho}/{tot} cuadros · faltan {s / hecho * (tot - hecho) / 60:.1f} min" + (f"\n    {m}" if m else ""), flush=True)
     if any(not c[4].exists() for c in cola): sys.exit("Faltan planos: corrige lo que dice arriba y vuelve a correr el mismo comando; lo ya hecho no se repite.")
-    l = d / "lista.txt"; l.write_text("".join(f"file '{c[4].resolve()}'\n" for c in cola)); sal.parent.mkdir(parents=True, exist_ok=True); a = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(l), "-i", str(Path(proy) / "mezcla.wav"), "-map", "0:v", "-map", "1:a"]
-    import subtitulos
-    if H.get("subtitulos") or subtitulos.letreros(H): s = subtitulos.hacer(proy); a += ["-vf", f"ass='{s.resolve()}'", "-c:v", "libx264", "-preset", "veryfast" if rapido else "slow", "-crf", str(crf), "-pix_fmt", "yuv420p"]
+    l = d / "lista.txt"; l.write_text("".join("file '" + c[4].resolve().as_posix().replace("'", "'\\''") + "'\n" for c in cola)); sal.parent.mkdir(parents=True, exist_ok=True); a = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(l.resolve()), "-i", str((Path(proy) / "mezcla.wav").resolve()), "-map", "0:v", "-map", "1:a"]
+    import subtitulos; donde = None
+    if H.get("subtitulos") or subtitulos.letreros(H): s = subtitulos.hacer(proy).resolve(); donde = s.parent; a += ["-vf", f"ass={s.name}", "-c:v", "libx264", "-preset", "veryfast" if rapido else "slow", "-crf", str(crf), "-pix_fmt", "yuv420p"]
     else: a += ["-c:v", "copy"]
-    r = corre(a + ["-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", str(sal)]); r.returncode and sys.exit(r.stderr[-800:]); print(f"Video: {sal} · {T['dur']:.1f} s · {sal.stat().st_size / 1e6:.0f} MB · {(time.time() - t0) / 60:.1f} min")
-def nombre(H): return re.sub(r"[/:\\]", "-", H.get("titulo", "video")).strip()
+    r = corre(a + ["-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", str(sal.resolve())], cwd=donde); r.returncode and sys.exit(r.stderr[-800:]); print(f"Video: {sal} · {T['dur']:.1f} s · {sal.stat().st_size / 1e6:.0f} MB · {(time.time() - t0) / 60:.1f} min")
+def nombre(H): return re.sub(r'[/:\\*?"<>|]', "-", H.get("titulo", "video")).strip(" .-") or "video"
 
 def revisar(proy, bor=False):
     H = historia(proy); T = json.loads((Path(proy) / "tiempos.json").read_text()); f = Path(proy) / "pruebas" / "borrador.mp4" if bor else Path(proy) / "final" / f"{nombre(H)}.mp4"; f.exists() or sys.exit(f"Todavía no existe {f}: corre primero «{'borrador' if bor else 'final'}»."); idi = H.get("idioma", "es"); w = Path(proy) / "pruebas" / "oido.wav"; w.parent.mkdir(exist_ok=True)
@@ -242,8 +248,8 @@ def main():
     if o == "cuadros": return cuadros(p, a.planos.split(",") if a.planos else None, a.por, mu=a.muestras or 16)
     if o == "ficha": return ficha(p, a.resto[0].split(",") if a.resto else None, [json.loads(x) if x[:1] == "{" else x for x in a.emociones.split("|" if "{" in a.emociones else ",")] if a.emociones else a.caras, a.grande, a.muestras)
     if o == "imagenes": return imagenes(p, a.planos.split(",") if a.planos else None, a.muestras or 128)
-    if o == "borrador": return video(p, a.muestras or 10, 0.36, 20, "borrador", Path(p) / "pruebas" / "borrador.mp4", a.obreros or 3, True)
-    if o == "final": return video(p, a.muestras or 60, 1, 14, "final", Path(p) / "final" / f"{nombre(historia(p))}.mp4", a.obreros or 2)
+    if o == "borrador": return video(p, a.muestras or 10, 0.36, 20, "borrador", Path(p) / "pruebas" / "borrador.mp4", a.obreros or a_la_vez(3), True)
+    if o == "final": return video(p, a.muestras or 60, 1, 14, "final", Path(p) / "final" / f"{nombre(historia(p))}.mp4", a.obreros or a_la_vez(2))
     if o == "revisar": sys.exit(0 if revisar(p, a.borrador) else 4)
     if o == "retrato": return retrato(p, *a.resto)
     sys.exit(f"No conozco «{o}».\n{__doc__}")

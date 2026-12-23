@@ -2,20 +2,20 @@
 
 La boca, los subtítulos y los tiempos salen del **audio**, no de quien lo hizo. Por eso sirve cualquier voz: TTS de pago, gratis, clonada con permiso o grabada con el celular. Cada personaje puede usar uno distinto y se puede cambiar solo una línea.
 
-El usuario quiere voces distintas según el personaje, o las que él indique en cada video. Si no dice cuáles, propón por personaje edad, tono y carácter, y prueba primero con voces de la Mac.
+El usuario quiere voces distintas según el personaje, o las que él indique en cada video. Si no dice cuáles, propón por personaje edad, tono y carácter, y prueba primero con las voces de la computadora.
 
 ## Opciones para `"voz"`
 
 | `tts` | Costo | Cuándo |
 |---|---|---|
-| `mac` | gratis | borradores, probar ritmo |
+| `sistema` (o `mac`) | gratis | borradores, probar ritmo. Usa la voz de Mac, de Windows o `espeak-ng` en Linux; en Linux suena robótica |
 | `archivo` | gratis | el usuario graba o trae audios de otra app |
 | `qwen` | unos US$0.02 a US$0.05 por tanda en su cuenta de Modal | voces nuevas creadas desde una descripción; se pueden monetizar (Apache 2.0) |
 | `elevenlabs` | créditos de su cuenta | la mejor actuación, voces de su biblioteca |
 | `comando` | el de ese programa | cualquier otro TTS que se use por terminal o API |
 
 ```json
-{ "tts": "mac", "voz": "Paulina", "velocidad": 175, "tono": 2 }
+{ "tts": "sistema", "voz": "Paulina", "velocidad": 175, "tono": 2 }
 { "tts": "archivo", "carpeta": "grabaciones" }
 { "tts": "qwen", "descripcion": "A 9-year-old Latin American boy, bright, playful voice, neutral Latin American Spanish accent, excited and a bit out of breath.", "tomas": 3, "guardar_como": "nino-travieso" }
 { "tts": "qwen", "referencia": "nino-travieso" }

@@ -1,13 +1,13 @@
 ---
 name: roblox-cine
-description: Hace videos e imágenes estilo Roblox con calidad de cine para TikTok, Reels, Shorts y YouTube (vertical, horizontal o cuadrado), en 3D por código en la Mac y con personajes que hablan con lipsync. De una idea, guion, audio, foto o dibujo saca el resultado terminado - reconstruye la ropa de una imagen de referencia, crea personajes, peinados, máscaras, expresiones, lugares y objetos a medida, dirige la cámara, pone voces con cualquier TTS, arma música y efectos, revisa el resultado y guarda personajes y lugares para reusarlos. Úsala siempre que el usuario pida un video, historia, corto, dramita, serie, "storytime", personaje, avatar, ropa, imagen o miniatura estilo Roblox, "bacon hair", muñequitos de bloques o LEGO; que pase una imagen para vestir a un personaje; que quiera animar un guion o audio con ellos; cambiar ropa, voz, lugar o diálogos de uno ya hecho, aunque no mencione Roblox. No es para programar juegos en Roblox Studio.
+description: Hace videos e imágenes estilo Roblox con calidad de cine para TikTok, Reels, Shorts y YouTube (vertical, horizontal o cuadrado), en 3D por código y con personajes que hablan con lipsync. De una idea, guion, audio, foto o dibujo saca el resultado terminado - reconstruye la ropa de una imagen de referencia, crea personajes, peinados, máscaras, expresiones, lugares y objetos a medida, dirige la cámara, pone voces con cualquier TTS, arma música y efectos, revisa el resultado y guarda personajes y lugares para reusarlos. Úsala siempre que el usuario pida un video, historia, corto, dramita, serie, "storytime", personaje, avatar, ropa, imagen o miniatura estilo Roblox, "bacon hair", muñequitos de bloques o LEGO; que pase una imagen para vestir a un personaje; que quiera animar un guion o audio con ellos; cambiar ropa, voz, lugar o diálogos de uno ya hecho, aunque no mencione Roblox. No es para programar juegos en Roblox Studio.
 ---
 
 # Roblox Cine
 
 Convierte lo que te pasen en imágenes o videos de cine con personajes de Roblox que actúan y hablan. Escribes **un solo archivo**, `historia.json`: quién sale, cómo va vestido, dónde, qué dicen y qué sienten. El motor hace el resto: encuadre, lente, foco, cámara, luz en la cara, gestos, mirada, boca, telas que se mueven, lluvia, efectos y música.
 
-Todo corre en la Mac (Chrome sin ventana, ffmpeg, Python con numpy, scipy y Pillow, Node). Nada se paga, salvo las voces que el usuario decida pagar.
+Funciona en Mac, Windows y Linux con Chrome (o Edge o Chromium), ffmpeg, Node 22 y Python con numpy, scipy y Pillow. La primera vez corre `E requisitos`: dice qué falta y cómo instalarlo. Nada se paga, salvo las voces que el usuario decida pagar.
 
 `E` es una función de la terminal. Defínela al inicio de cada comando, porque no se conserva entre uno y otro:
 
@@ -16,6 +16,10 @@ E() { python3 ~/.claude/skills/roblox-cine/scripts/estudio.py "$@"; }; E validar
 ```
 
 Si esta skill está en otra carpeta (por ejemplo `.agents/skills/roblox-cine`), usa esa ruta en lugar de `~/.claude/skills/roblox-cine`.
+
+En Windows usa `python` en lugar de `python3` y Git Bash; en PowerShell: `function E { python "$HOME\.claude\skills\roblox-cine\scripts\estudio.py" @args }`.
+
+**Sin tarjeta gráfica** (servidores, máquinas virtuales) dibuja con el procesador y se nota: una imagen tarda minutos y un video, horas. Avísale al usuario, ofrécele imágenes o un video muy corto, y revisa todo en `cuadros` antes de renderizar. Baja las muestras solo; `ESTUDIO_CALIDAD=alta` lo evita. Las órdenes largas, en segundo plano.
 
 Trabaja en una carpeta del proyecto del usuario, nunca dentro de la skill.
 
@@ -53,7 +57,7 @@ Las manos son bloques y la cabeza no cambia de forma: es el estilo que aprobó. 
 1. **Crear.** `E nuevo <proyecto>` deja una `historia.json` mínima. Reescríbela. Antes, lee una completa: `ejemplos/tormenta/historia.json` (8 s, dos personajes, ropa a medida y tormenta). El formato está en `references/formato.md`. Mira la hoja que necesites en `recursos/hojas/` antes de elegir: `personajes, prendas, estampados, simbolos, peinados, emociones, poses, encuadres, objetos, escenarios, muebles, animales`. Los nombres válidos salen de `E catalogo <parte>`.
 2. **Validar.** `E validar <proyecto>` encuentra nombres y opciones mal escritos y propone los correctos.
 3. **Personajes.** Si son nuevos, `E ficha <proyecto>` primero: un error en la ropa se repite en todos los planos. `E ficha <proyecto> <id> --caras` muestra sus emociones.
-4. **Voces de prueba.** `E voces <proyecto> --borrador` usa voces gratis de la Mac, una por personaje. Los tiempos y las bocas ya quedan reales.
+4. **Voces de prueba.** `E voces <proyecto> --borrador` usa voces gratis de la computadora, una por personaje. Los tiempos y las bocas ya quedan reales.
 5. **Cuadros.** `E cuadros <proyecto>` tarda segundos y deja `pruebas/hoja.jpg` con tres cuadros por plano. **Mírala con Read** y corrige, empezando por los `AVISO`: caras visibles, nadie cortado, objetos bien agarrados, emociones que se entienden, planos distintos entre sí. Repite solo lo cambiado con `--planos a,b`; esa tanda queda en `pruebas/hoja-parcial.jpg`, no en `hoja.jpg`. Aquí se gana la calidad: es cien veces más barato que en el video.
 6. **Mostrar los cuadros** si la historia es nueva o larga (más de 30 s), o si pidió aprobar. Si pidió el video directo, sigue.
 7. **Voces de verdad.** Cualquier TTS, uno distinto por personaje: `references/voces.md`. Si cuesta dinero, `E voces` se detiene y muestra el costo. Díselo, espera su sí y repite con `--autorizado`. Si ya lo autorizó en su mensaje para ese proveedor, no preguntes otra vez, solo dile cuánto fue.
@@ -107,7 +111,7 @@ Programa solo cuando ropero, piezas y lugares no alcancen. Si lo que programaste
 ## Errores comunes
 
 - **"Falta tu permiso":** no es un fallo; es el freno antes de gastar. Sigue el paso 7.
-- **Se va la memoria o el disco:** el final usa 2 procesos a la vez; más llena la memoria de esta Mac. Revisa `df -h` antes de un video de más de un minuto. Con `--obreros 1` va más lento y seguro.
+- **Se va la memoria o el disco:** el final usa 2 procesos a la vez; más puede llenar la memoria. Revisa `df -h` antes de un video de más de un minuto. Con `--obreros 1` va más lento y seguro.
 - **"REVISAR: el transcriptor no reconoce el texto":** la voz dijo otra cosa o salió mal. Rehaz esa toma antes de renderizar.
 - **Un plano se ve raro:** renderiza solo ese con `--planos id --por 5` y mira qué pasa en el tiempo.
 - **Dos prendas se atraviesan:** baja `ancho` o `vuelo`, o quita la de adentro si no se ve. Revisa de lado y de espalda.

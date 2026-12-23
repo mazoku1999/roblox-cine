@@ -5,11 +5,21 @@ import numpy as np
 SKILL = Path(__file__).resolve().parent.parent; SR = 44100; FPS = 24
 def letra(t):
     from PIL import ImageFont
-    f = next((p for p in ("/System/Library/Fonts/Helvetica.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf") if os.path.exists(p)), None); return ImageFont.truetype(f, t) if f else ImageFont.load_default(t)
+    f = next((p for p in ("/System/Library/Fonts/Helvetica.ttc", "C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf") if os.path.exists(p)), None); return ImageFont.truetype(f, t) if f else ImageFont.load_default(t)
 FORMATOS = {"vertical": (1080, 1920), "horizontal": (1920, 1080), "cuadrado": (1080, 1080), "4:5": (1080, 1350)}
 def medidas(H): return FORMATOS.get(H.get("formato") or "vertical", FORMATOS["vertical"])
 
-def corre(a, **k): return subprocess.run(a, capture_output=True, text=True, **k)
+def corre(a, **k): return subprocess.run([shutil.which(a[0]) or a[0], *a[1:]], capture_output=True, text=True, **k)      # which: en Windows npx es npx.cmd
+def sin_gpu():
+    """True si toca dibujar con el procesador (servidores, máquinas virtuales). ESTUDIO_CPU=1 lo fuerza."""
+    if "ESTUDIO_CPU" not in os.environ and sys.platform.startswith("linux") and not any(os.path.exists(p) for p in ("/dev/nvidia0", "/dev/dri/renderD128", "/dev/dxg")): os.environ["ESTUDIO_CPU"] = "1"
+    return os.environ.get("ESTUDIO_CPU") == "1"
+def a_la_vez(n, cuantos=99): return max(1, min(1 if sin_gpu() else n, cuantos))
+def estira(ent, sal, tempo=1.0, tono=0.0, _f=[]):
+    """cambia velocidad y tono de una voz; si ffmpeg no trae rubberband, lo hace con filtros básicos"""
+    if not _f: _f.append("rubberband" in corre(["ffmpeg", "-hide_banner", "-filters"]).stdout)
+    r = 2 ** (tono / 12); f = f"rubberband=tempo={tempo}:pitch={r}" if _f[0] else f"aresample={SR},asetrate={int(SR * r)},aresample={SR},atempo={tempo / r}"
+    return corre(["ffmpeg", "-v", "error", "-y", "-i", str(ent), "-af", f, str(sal)])
 def limpia(s): return re.sub(r"[^a-z0-9ñ]", "", "".join(c for c in unicodedata.normalize("NFD", s.lower().replace("ñ", "\0")) if not unicodedata.combining(c)).replace("\0", "ñ"))
 def quita_marcas(s): return re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]|<[^>]*>", " ", s)).strip()      # [susurra], <pausa>: instrucciones para el TTS, no se dicen
 def historia(p):

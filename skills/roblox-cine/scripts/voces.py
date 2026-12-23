@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 from comun import *
 
+SISTEMA = ("mac", "sistema")                      # la voz gratis que trae la computadora: Mac, Windows o Linux (espeak-ng)
 MAC = {"es": {"boy": "Eddy (Español (México))", "girl": "Paulina"}, "en": {"boy": "Reed (Inglés (EE. UU.))", "girl": "Samantha"}}
 DE_PAGO = {"elevenlabs": "gasta créditos de tu cuenta de ElevenLabs", "qwen": "enciende una GPU de Modal (unos US$0.02 a US$0.05 por tanda; la primera vez tarda unos minutos más)"}
 BANCO = SKILL / "recursos" / "voces"
@@ -22,8 +23,8 @@ def _base(n):
 def de_prueba(H, q):
     """voz gratis de la Mac para borradores: respeta la suya si ya es de la Mac; si no, una distinta por personaje, más aguda si es niño"""
     c = config(H, q)
-    if c["tts"] == "mac" and (c.get("voz") or c.get("tono")): return c
-    idi, g = H.get("idioma", "es"), genero(H, q); hay = corre(["say", "-v", "?"]).stdout; O = ({"girl": ["Paulina", "Flo (Español (México))", "Shelley (Español (México))"], "boy": ["Eddy (Español (México))", "Reed (Español (México))", "Rocko (Español (México))"]} if idi == "es" else {"girl": ["Samantha", "Flo (Inglés (EE. UU.))"], "boy": ["Reed (Inglés (EE. UU.))", "Eddy (Inglés (EE. UU.))"]})[g]; O = [v for v in O if v in hay] or [MAC.get(idi, MAC["es"])[g]]
+    if c["tts"] in SISTEMA and (c.get("voz") or c.get("tono")): return c
+    idi, g = H.get("idioma", "es"), genero(H, q); hay = corre(["say", "-v", "?"]).stdout if sys.platform == "darwin" else ""; O = ({"girl": ["Paulina", "Flo (Español (México))", "Shelley (Español (México))"], "boy": ["Eddy (Español (México))", "Reed (Español (México))", "Rocko (Español (México))"]} if idi == "es" else {"girl": ["Samantha", "Flo (Inglés (EE. UU.))"], "boy": ["Reed (Inglés (EE. UU.))", "Eddy (Inglés (EE. UU.))"]})[g]; O = [v for v in O if v in hay] or [MAC.get(idi, MAC["es"])[g]]
     ig = [p for p in H.get("personajes", {}) if genero(H, p) == g and not H["personajes"][p].get("animal")]; b = (H.get("personajes", {}).get(q) or {}).get("base", ""); v = {"tts": "mac", "voz": O[(ig.index(q) if q in ig else 0) % len(O)]}
     if (H.get("personajes", {}).get(q) or {}).get("escala", 1) < 0.9: v["tono"] = 4
     if b in ("abuela", "abuelo"): v["velocidad"] = 150; v["tono"] = -2
@@ -31,15 +32,33 @@ def de_prueba(H, q):
 def pega(y, sal, vel=1.0):
     """recorta silencios de los bordes y guarda"""
     a, b = suena(y); y = y[max(0, int((a - 0.04) * SR)):int((b + 0.10) * SR)]; guardar(sal, y / max(1e-6, np.abs(y).max()) * 0.85)
-    if abs(vel - 1) > 0.01: t = str(sal) + ".t.wav"; corre(["ffmpeg", "-v", "error", "-y", "-i", str(sal), "-af", f"rubberband=tempo={vel}", t]); os.replace(t, sal)
+    if abs(vel - 1) > 0.01: t = str(sal) + ".t.wav"; estira(sal, t, vel); os.replace(t, sal)
 
 def mac(L, v, sal, H, q, idi):
     with tempfile.TemporaryDirectory() as d:
         voz = v.get("voz") or MAC.get(idi, MAC["es"])[genero(H, q)]; r = corre(["say", "-v", voz, "-r", str(v.get("velocidad", 175)), "-o", d + "/a.aiff", quita_marcas(L["texto"])])
         if r.returncode: sys.exit(f"La voz de Mac «{voz}» no está disponible. Mira las que hay con: say -v '?'")
         y = leer(d + "/a.aiff")
-        if v.get("tono"): corre(["ffmpeg", "-v", "error", "-y", "-i", d + "/a.aiff", "-af", f"rubberband=pitch={2 ** (v['tono'] / 12)}", d + "/b.wav"]); y = leer(d + "/b.wav")
+        if v.get("tono"): estira(d + "/a.aiff", d + "/b.wav", 1, v["tono"]); y = leer(d + "/b.wav")
         pega(y, sal)
+PS = """Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$v = @($s.GetInstalledVoices() | ? { $_.Enabled } | % { $_.VoiceInfo }); $m = @($v | ? { $_.Culture.TwoLetterISOLanguageName -eq $env:RC_IDI })
+$c = @($v | ? { $_.Name -eq $env:RC_VOZ }) + @($m | ? { [string]$_.Gender -eq $env:RC_GEN }) + $m + @($v | ? { [string]$_.Gender -eq $env:RC_GEN }) + $v
+if ($c.Count -gt 0) { $s.SelectVoice($c[0].Name) }; $s.Rate = [int]$env:RC_VEL; $s.SetOutputToWaveFile($env:RC_SAL); $s.Speak($env:RC_TXT); $s.Dispose(); Write-Output $m.Count"""
+def sistema(L, v, sal, H, q, idi):
+    """voz gratis de la computadora. En Windows y Linux, cada personaje se distingue por su tono"""
+    if sys.platform == "darwin": return mac(L, v, sal, H, q, idi)
+    g = genero(H, q); mis = [p for p in H.get("personajes", {}) if genero(H, p) == g]; k = mis.index(q) if q in mis else 0; tono = v.get("tono", 0) + [0, 2.5, -2, 4.5][k % 4]; vel = v.get("velocidad", 175); txt = quita_marcas(L["texto"])
+    with tempfile.TemporaryDirectory() as d:
+        a = os.path.join(d, "a.wav")
+        if os.name == "nt":
+            r = corre(["powershell", "-NoProfile", "-NonInteractive", "-Command", PS], env={**os.environ, "RC_IDI": idi, "RC_GEN": "Female" if g == "girl" else "Male", "RC_VOZ": v.get("voz", ""), "RC_VEL": str(round((vel - 175) / 20)), "RC_SAL": a, "RC_TXT": txt})
+            if r.stdout.strip() == "0" and not getattr(sistema, "aviso", 0): sistema.aviso = 1; print(f"   Windows no tiene una voz instalada en «{idi}»: uso otra solo para medir tiempos. Agrega una en Configuración > Hora e idioma > Voz.")
+        else:
+            x = shutil.which("espeak-ng") or shutil.which("espeak") or sys.exit("Falta una voz de prueba. Instálala con: sudo apt install espeak-ng (o usa otro TTS: references/voces.md)"); r = corre([x, "-v", v.get("voz") if "+" in v.get("voz", "") else ("es-419" if idi == "es" else "en-us") + ("+f3" if g == "girl" else "+m3"), "-s", str(round(vel * 0.92)), "-w", a, txt])
+        if not os.path.exists(a) or os.path.getsize(a) < 800: sys.exit("La voz de la computadora no dio audio: " + (r.stderr or r.stdout)[-500:])
+        if abs(tono) > 0.01: estira(a, os.path.join(d, "b.wav"), 1, tono); a = os.path.join(d, "b.wav")
+        pega(leer(a), sal)
 def elevenlabs(L, v, sal, H, q, idi):
     if not v.get("id"): sys.exit(f'Falta "id" de la voz de ElevenLabs para {q}. Búscala con: npx -y @elevenlabs/cli@latest voices search')
     with tempfile.TemporaryDirectory() as d:
@@ -78,7 +97,7 @@ def qwen(H, q, v, LL, V, idi):
         P["ref"] = str(b); P["ref_texto"] = v.get("texto_referencia") or json.loads(b.with_suffix(".json").read_text())["texto"]
     elif not P["voz"]: sys.exit(f'La voz de {q} necesita "descripcion" (cómo suena, en inglés funciona mejor) o "referencia".')
     (d / "pedido.json").write_text(json.dumps({"tomas": v.get("tomas", 3), "idioma": {"es": "Spanish", "en": "English"}.get(idi, "Spanish"), "personajes": [P]}, ensure_ascii=False))
-    r = subprocess.run(["modal", "run", str(SKILL / "scripts" / "voz_modal.py"), "--guion", str(d / "pedido.json")], capture_output=True, text=True, env={**os.environ, **({"MODAL_PROFILE": v["perfil"]} if v.get("perfil") else {})})
+    r = subprocess.run([shutil.which("modal") or "modal", "run", str(SKILL / "scripts" / "voz_modal.py"), "--guion", str(d / "pedido.json")], capture_output=True, text=True, env={**os.environ, **({"MODAL_PROFILE": v["perfil"]} if v.get("perfil") else {})})
     if r.returncode: sys.exit("Modal falló: " + (r.stderr or r.stdout)[-900:])
     print("   " + r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "")
     if ref:
@@ -98,14 +117,14 @@ def hacer(proy, autorizado=False, borrador=False, solo=None, todo=False):
     for l in LL:
         q = l["quien"]; v = de_prueba(H, q) if borrador else {**config(H, q), **(l.get("voz") or {})}; o = orden[q] = orden.get(q, -1) + 1; h = huella(l["texto"], {k: x for k, x in v.items() if k not in ("guardar_como", "perfil")}, l.get("archivo"), l.get("tramo"), l.get("velocidad")); w, j = V / f"{l['clave']}.wav", V / f"{l['clave']}.json"; l.update(_v=v, _h=h, _o=o)
         if not todo and w.exists() and j.exists() and json.loads(j.read_text()).get("huella") == h: continue
-        if borrador and w.exists() and j.exists() and json.loads(j.read_text()).get("tts") != "mac" and json.loads(j.read_text()).get("texto") == l["texto"]: continue      # no pisa una voz buena con una de prueba
+        if borrador and w.exists() and j.exists() and json.loads(j.read_text()).get("tts") not in SISTEMA and json.loads(j.read_text()).get("texto") == l["texto"]: continue      # no pisa una voz buena con una de prueba
         if solo and q not in solo: continue
         pend.setdefault((q, v["tts"]), []).append(l)
         if v["tts"] in DE_PAGO: paga.setdefault(v["tts"], []).append(l)
     if paga and not autorizado:
         print("ANTES DE GASTAR, falta tu permiso:")
         for t, L in paga.items(): print(f"  · {t}: {len(L)} líneas, {sum(len(l['texto']) for l in L)} caracteres → {DE_PAGO[t]}")
-        print("Dile el costo al usuario y, con su sí, repite con --autorizado. Para probar gratis: voces --borrador (voces de la Mac)."); sys.exit(3)
+        print("Dile el costo al usuario y, con su sí, repite con --autorizado. Para probar gratis: voces --borrador (voces de tu computadora)."); sys.exit(3)
     for (q, t), L in pend.items():
         print(f"{q} · {t} · {len(L)} líneas"); v = L[0]["_v"]
         if t == "qwen": qwen(H, q, v, L, V, idi)
@@ -113,7 +132,7 @@ def hacer(proy, autorizado=False, borrador=False, solo=None, todo=False):
             for l in L:
                 s = V / f"{l['clave']}.wav"
                 if t == "archivo": archivo(l, l["_v"], s, H, q, idi, proy, l["_o"])
-                elif t in ("mac", "elevenlabs", "comando"): {"mac": mac, "elevenlabs": elevenlabs, "comando": comando}[t](l, l["_v"], s, H, q, idi)
+                elif t in (*SISTEMA, "elevenlabs", "comando"): {"mac": sistema, "sistema": sistema, "elevenlabs": elevenlabs, "comando": comando}[t](l, l["_v"], s, H, q, idi)
                 else: sys.exit(f"No conozco el TTS «{t}». Usa mac, elevenlabs, qwen, archivo, o comando para cualquier otro.")
         for l in L:
             s = V / f"{l['clave']}.wav"; pal, ac = alinear(s, l["texto"], idi); (V / f"{l['clave']}.json").write_text(json.dumps({"huella": l["_h"], "tts": t, "texto": l["texto"], "palabras": pal, "acierto": ac}, ensure_ascii=False))

@@ -1,0 +1,30 @@
+name: Mac, Windows y Linux
+on: { push: { branches: [main, prueba] }, workflow_dispatch: {} }
+jobs:
+  prueba:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest, macos-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
+    env: { E: python skills/roblox-cine/scripts/estudio.py }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q numpy scipy pillow
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+      - if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress | tail -2
+      - if: runner.os == 'macOS'
+        run: brew install -q ffmpeg
+      - run: mkdir -p "mi video" && cp .github/prueba/historia.json "mi video/" && $E requisitos
+      - run: $E validar "mi video" && $E voces "mi video" --borrador
+      - run: time $E cuadros "mi video" --por 1
+      - run: time $E borrador "mi video" --muestras 4
+      - run: $E revisar "mi video" --borrador
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "resultado-${{ runner.os }}", path: "mi video/pruebas/**/*.*" }
