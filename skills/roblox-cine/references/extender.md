@@ -35,6 +35,9 @@ Medidas: metros. Una persona mide 1.46 m; la cara está a 1.2 m. La cámara mira
 
 - `c.pose({ armL, armR, legL, legR, head, chest, lean, bob, noGround })`. Brazos: `[adelante(−)/atrás(+), giro, abrir(+), codo]`. Piernas igual, con rodilla. Cabeza y pecho: `[abajo(+), lado, inclinar]`.
 - `EST.brazo(c, "R"|"L", { U, D, N | Y })`: apunta el brazo (`U`), el antebrazo (`D`), la palma (`N`) o el mango del objeto (`Y`). El codo se acomoda solo para que la muñeca no quede torcida.
+- `EST.alcanza(c, "R"|"L", punto, { polo, palma, k })`: lleva la mano a un punto del mundo (`THREE.Vector3`); hombro y codo se acomodan solos. `polo` hacia dónde apunta el codo, `k` de 0 a 1 mezcla con la pose. Mide desde el hombro: alcanza 0.36 m en un adulto.
+- `EST.GESTO.miGesto = ({ F, S }) => ({ R: [x, y, z, polo], L: [...] })`: manos apoyadas en el propio cuerpo. `F` es hasta dónde llega la ropa por delante y `S` por el costado, así sale bien con camiseta o abrigo. `EST.CONTACTO` hace lo mismo entre dos personas. Están en `motor/contacto.js`.
+- **Choques:** el motor ensaya el plano y corrige solo. Una malla suelta que no deba empujar a nadie (una capa, un moño): `malla.userData.suelta = 1`.
 - **Caminar:** `RBX.P.walk(t, v)` y `RBX.P.run(t, v)`, con `v` en unidades por segundo (m/s ÷ 0.28 ÷ escala). El pie que pisa queda fijo en el suelo. No muevas a nadie sin caminar: se ve como estatua. Para una criatura propia de dos piernas usa `RBX.P.paso(fase, { L, D, H, m, p, h })`: da el ángulo de cadera y rodilla de cada pierna (la otra va en `fase + 0.5`). `L` medio paso, `D` parte del ciclo que pisa (0.62), `H` cuánto levanta el pie, `m` y `p` largo de muslo y pierna, `h` alto de la cadera (un poco menos que `m + p`). El cuerpo avanza `2·L/D` por ciclo. Con tobillo, `punta: 0, talon: 0` y gira el pie `-(cadera + rodilla)`.
 - `RBX.mixPose(a, b, 0..1)` mezcla poses. `c.setExpression("smile")`, `c.setBlink(true)`, `c.llorar(1, tt)`, `c.mojar(1, tt)`.
 - Dónde quedó algo en el mundo: `c.neck.getWorldPosition(new THREE.Vector3())`; sirve `neck`, `chest`, `body`, `handL`, `handR`, `kneeL`. Para que una pieza del Kit brille: `{ emi: 3 }`. Una malla suelta que brilla: `new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 4, 5) })`; valores sobre 1 dan resplandor.
@@ -49,6 +52,7 @@ Medidas: metros. Una persona mide 1.46 m; la cara está a 1.2 m. La cámara mira
 - **Prenda con opciones:** en `motor/ropero.js`, `prenda("nombre", "qué es", { color: "#...", ... }, (c, o) => { ... })`. La validación y el catálogo la conocen solos. `manto()` hace telas con forro y orilla; con `c`, la tela sigue a las piernas. Estampado nuevo: `E.PATRON`; símbolo: `E.SIMBOLO` en `motor/telas.js`. Peinado: `RBX.PELOS` en `motor/pelos.js`. Expresión: `E.CARA` en `motor/caras.js` y su postura en `EMO`, en `motor/historia.js`. Mueble: `E.MUEBLE` en `motor/muebles.js`.
 - **Personaje:** `REPARTO.miPersonaje = { … }`, igual que en `motor/reparto.js`.
 - **Lugar:** `EST.LUGARES.miLugar = (g, op) => { …; return { luz: { base: "atardecer" } } }`. Mira uno parecido en `motor/lugares1.js` a `lugares3.js`. Si el suelo no es plano, devuelve `alt: (x, z) => altura`.
+- **Detalles del suelo:** `EST.DETALLES.miLugar = (g, op, info) => { … }` en `motor/detalles.js`.
 - **Escenario:** `ESCENARIOS["mi-lugar-de-noche"] = { lugar, op, luz, cam, marca: [0, 0.3] }`.
 
 Si la pieza sirve para otros videos, pásala a su archivo en `motor/`. El catálogo se actualiza solo.

@@ -1,0 +1,19 @@
+# Dibujar en Modal (opcional)
+
+Lo normal es dibujar en la computadora del usuario: es gratis. Modal sirve cuando el video es largo, hay prisa o la computadora no tiene tarjeta gráfica. **Nunca lo uses sin que el usuario lo pida o acepte el costo**: sale de su crédito.
+
+```bash
+E final mi-video --en modal --cuenta NOMBRE --gpus 10
+```
+
+- **Cuentas:** `E modal` lista las conectadas en esa computadora. `E modal NOMBRE` deja una fija, para no repetir `--cuenta`. `E modal NOMBRE --en modal` hace que siempre se dibuje allá, y `--en aqui` lo deshace. Si hay varias y ninguna fija, pregunta cuál.
+- **Sin cuenta conectada:** `python -m pip install modal` y `python -m modal token new --profile NOMBRE`; el usuario acepta en su navegador. Tú nunca escribas ni muestres sus claves. Todas viven en `~/.modal.toml`: copiando ese archivo a otra computadora se llevan todas.
+- **"Payment method":** Modal pide una tarjeta registrada para usar gráficas, aunque el crédito gratis se gaste primero. Eso lo hace el usuario en su página.
+- **Costo:** se imprime antes de empezar. Medido: 25 s de video en 1080x1920 con 10 gráficas L40S, 97 segundos y US$0.40. Un minuto ronda US$1. La primera vez de cada cuenta tarda unos 3 minutos más, en preparar la máquina.
+- **Usar 1 o 10 gráficas cuesta casi lo mismo;** 10 solo terminan antes. El plan gratis permite 10.
+- **Se apaga solo** al terminar cada escena. Si algo se cuelga, se corta por tiempo; lo ya hecho queda guardado y no se repite.
+- `--tarjeta`: `L40S` (la mejor relación), `A10`, `L4` o `T4`.
+
+Lo que cambia: las letras *dentro* de la escena (pantalla del celular, carteles) usan fuentes parecidas, porque las de Mac o Windows no están en la nube. Si una pantalla de celular en primer plano importa mucho, dibuja ese plano aquí: corre `final` sin `--en modal` después de borrar ese archivo de `pruebas/final`. Los subtítulos, los gráficos y el sonido siempre se arman en la computadora del usuario.
+
+**Cómo funciona.** Modal da cálculo (CUDA) pero no OpenGL ni Vulkan. `motor/graba.js` se hace pasar por WebGL y anota las órdenes de dibujo; `scripts/nube/glsl.py` traduce los shaders a CUDA, y `comun.cu` y `rt.py` rellenan los triángulos. Si agregas un shader con funciones nuevas de GLSL, prueba un plano allá: lo que falte se agrega en `scripts/nube/gl.h`.

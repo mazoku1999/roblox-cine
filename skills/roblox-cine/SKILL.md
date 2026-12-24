@@ -1,13 +1,13 @@
 ---
 name: roblox-cine
-description: Hace videos e imágenes estilo Roblox con calidad de cine para TikTok, Reels, Shorts y YouTube (vertical, horizontal o cuadrado), en 3D por código y con personajes que hablan con lipsync. De una idea, guion, audio, foto o dibujo saca el resultado terminado - reconstruye la ropa de una imagen de referencia, crea personajes, peinados, máscaras, expresiones, lugares y objetos a medida, dirige la cámara, pone voces con cualquier TTS, arma música y efectos, revisa el resultado y guarda personajes y lugares para reusarlos. Úsala siempre que el usuario pida un video, historia, corto, dramita, serie, "storytime", personaje, avatar, ropa, imagen o miniatura estilo Roblox, "bacon hair", muñequitos de bloques o LEGO; que pase una imagen para vestir a un personaje; que quiera animar un guion o audio con ellos; cambiar ropa, voz, lugar o diálogos de uno ya hecho, aunque no mencione Roblox. No es para programar juegos en Roblox Studio.
+description: Hace videos e imágenes estilo Roblox con calidad de cine para TikTok, Reels, Shorts y YouTube (vertical, horizontal o cuadrado), en 3D por código y con personajes que hablan con lipsync. De una idea, guion, audio, foto o dibujo saca el resultado terminado - reconstruye la ropa de una imagen de referencia, crea personajes, peinados, máscaras, expresiones, lugares y objetos a medida, dirige la cámara, hace que se abracen y se tomen de la mano sin atravesarse, pone voces con cualquier TTS, arma música y efectos, agrega títulos, transiciones y cierres animados con HyperFrames, revisa el resultado y guarda personajes y lugares para reusarlos. Úsala siempre que el usuario pida un video, historia, corto, dramita, serie, "storytime", personaje, avatar, ropa, imagen o miniatura estilo Roblox, "bacon hair", muñequitos de bloques o LEGO; que pase una imagen para vestir a un personaje; que quiera animar un guion o audio con ellos; cambiar ropa, voz, lugar o diálogos de uno ya hecho, aunque no mencione Roblox. No es para programar juegos en Roblox Studio.
 ---
 
 # Roblox Cine
 
 Convierte lo que te pasen en imágenes o videos de cine con personajes de Roblox que actúan y hablan. Escribes **un solo archivo**, `historia.json`: quién sale, cómo va vestido, dónde, qué dicen y qué sienten. El motor hace el resto: encuadre, lente, foco, cámara, luz en la cara, gestos, mirada, boca, telas que se mueven, lluvia, efectos y música.
 
-Funciona en Mac, Windows y Linux con Chrome (o Edge o Chromium), ffmpeg, Node 22 y Python con numpy, scipy y Pillow. La primera vez corre `E requisitos`: dice qué falta y cómo instalarlo. Nada se paga, salvo las voces que el usuario decida pagar.
+Funciona en Mac, Windows y Linux con Chrome (o Edge o Chromium), ffmpeg, Node 22 y Python con numpy, scipy y Pillow. La primera vez corre `E requisitos --instala`: dice qué falta, cómo instalarlo, y pone HyperFrames y su skill si no están. Nada se paga, salvo las voces o la nube que el usuario decida pagar.
 
 `E` es una función de la terminal. Defínela al inicio de cada comando, porque no se conserva entre uno y otro:
 
@@ -19,7 +19,7 @@ Si esta skill está en otra carpeta (por ejemplo `.agents/skills/roblox-cine`), 
 
 En Windows usa `python` en lugar de `python3` y Git Bash; en PowerShell: `function E { python "$HOME\.claude\skills\roblox-cine\scripts\estudio.py" @args }`.
 
-**Sin tarjeta gráfica** (servidores, máquinas virtuales) dibuja con el procesador y se nota: una imagen tarda minutos y un video, horas. Avísale al usuario, ofrécele imágenes o un video muy corto, y revisa todo en `cuadros` antes de renderizar. Baja las muestras solo; `ESTUDIO_CALIDAD=alta` lo evita. Las órdenes largas, en segundo plano.
+**Sin tarjeta gráfica** (servidores, máquinas virtuales) dibuja con el procesador y se nota: una imagen tarda minutos y un video, horas. Avísale al usuario, ofrécele imágenes o un video muy corto, y revisa todo en `cuadros` antes de renderizar. Baja las muestras solo; `ESTUDIO_CALIDAD=alta` lo evita. Las órdenes largas, en segundo plano. Si tiene cuenta de Modal, puede dibujar allá en minutos: `references/nube.md`.
 
 Trabaja en una carpeta del proyecto del usuario, nunca dentro de la skill.
 
@@ -61,10 +61,11 @@ Las manos son bloques y la cabeza no cambia de forma: es el estilo que aprobó. 
 5. **Cuadros.** `E cuadros <proyecto>` tarda segundos y deja `pruebas/hoja.jpg` con tres cuadros por plano. **Mírala con Read** y corrige, empezando por los `AVISO`: caras visibles, nadie cortado, objetos bien agarrados, emociones que se entienden, planos distintos entre sí. Repite solo lo cambiado con `--planos a,b`; esa tanda queda en `pruebas/hoja-parcial.jpg`, no en `hoja.jpg`. Aquí se gana la calidad: es cien veces más barato que en el video.
 6. **Mostrar los cuadros** si la historia es nueva o larga (más de 30 s), o si pidió aprobar. Si pidió el video directo, sigue.
 7. **Voces de verdad.** Cualquier TTS, uno distinto por personaje: `references/voces.md`. Si cuesta dinero, `E voces` se detiene y muestra el costo. Díselo, espera su sí y repite con `--autorizado`. Si ya lo autorizó en su mensaje para ese proveedor, no preguntes otra vez, solo dile cuánto fue.
-8. **Borrador.** `E borrador <proyecto>` da el video chico con todo el sonido (1 min por cada 15 s). `E revisar <proyecto> --borrador` lo comprueba.
-9. **Final.** `E final <proyecto>` renderiza en tamaño completo. Tarda de 30 a 45 s por segundo de video: córrelo en segundo plano y avisa cuánto falta. Guarda cada plano: si cambias uno, solo rehace ese.
-10. **Revisar.** `E revisar <proyecto>` mide tamaño, duración, volumen, cuadros negros, palabras y sincronía. Después **mira `pruebas/revision.jpg`**. Entrega solo con todo en ✓ y la hoja bien.
-11. **Entregar.** Envía el video y abre su carpeta. Di qué revisaste y cuánto costó. No digas que una voz "suena natural": puedes medirla, pero no oírla.
+8. **Gráficos** (si ayudan a contar o a retener): título al inicio, transición en un salto de tiempo, cierre con pregunta. `references/graficos.md`; se revisan con `E graficos <proyecto>`.
+9. **Borrador.** `E borrador <proyecto>` da el video chico con todo el sonido (1 min por cada 15 s). `E revisar <proyecto> --borrador` lo comprueba.
+10. **Final.** `E final <proyecto>` renderiza en tamaño completo. Con buena tarjeta gráfica tarda de 10 a 20 s por segundo de video: córrelo en segundo plano y avisa cuánto falta. Guarda cada plano: si cambias uno, solo rehace ese. Si el video es largo o hay prisa, se puede hacer en Modal con `--en modal`; es opcional, cuesta crédito y se pide permiso (`references/nube.md`).
+11. **Revisar.** `E revisar <proyecto>` mide tamaño, duración, volumen, cuadros negros, palabras y sincronía. Después **mira `pruebas/revision.jpg`**. Entrega solo con todo en ✓ y la hoja bien.
+12. **Entregar.** Manda el archivo del video en el chat, para verlo o descargarlo ahí mismo, no solo un enlace. Di qué revisaste y cuánto costó. No digas que una voz "suena natural": puedes medirla, pero no oírla.
 
 **Solo imágenes:** pasos 1 a 3 y 5, con un plano por imagen, `"entra": "corte"` y `"sale": "corte"`, y luego `E imagenes <proyecto> --planos a,b`. Salen en `imagenes/`.
 
@@ -101,8 +102,10 @@ Lo que no pongas se decide solo. Lo que pongas manda. `con` en la escena vale pa
 | Todas las claves, encuadres, cámara, actuación, celular, música | `references/formato.md` |
 | Ropa, telas, emblemas, máscaras, piezas, pelo | `references/ropero.md` |
 | Cuartos, exteriores y objetos a medida | `references/lugares.md` |
+| Títulos, transiciones, cierres y partículas | `references/graficos.md` |
 | Escribir y dirigir | `references/direccion.md` |
 | Voces | `references/voces.md` |
+| Dibujar en gráficas de Modal | `references/nube.md` |
 | Lo que el usuario ya decidió | `references/reglas.md` |
 | Un movimiento o efecto que nada de esto logra | `references/extender.md` (`extra.js`) |
 
@@ -114,4 +117,5 @@ Programa solo cuando ropero, piezas y lugares no alcancen. Si lo que programaste
 - **Se va la memoria o el disco:** el final usa 2 procesos a la vez; más puede llenar la memoria. Revisa `df -h` antes de un video de más de un minuto. Con `--obreros 1` va más lento y seguro.
 - **"REVISAR: el transcriptor no reconoce el texto":** la voz dijo otra cosa o salió mal. Rehaz esa toma antes de renderizar.
 - **Un plano se ve raro:** renderiza solo ese con `--planos id --por 5` y mira qué pasa en el tiempo.
+- **Brazos, ropa y personas** ya no se atraviesan: el motor ensaya cada plano, aparta los brazos y separa a la gente lo justo. Si avisa que alguien "queda muy encima", dale otro lugar con `en`. Para que se toquen a propósito usa `contacto`.
 - **Dos prendas se atraviesan:** baja `ancho` o `vuelo`, o quita la de adentro si no se ve. Revisa de lado y de espalda.

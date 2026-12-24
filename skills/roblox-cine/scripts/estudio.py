@@ -11,10 +11,13 @@
   referencia <imagen> [hoja.jpg]          colores por zona y detalles ampliados de una imagen que pasó el usuario
   compara <proyecto> <personaje> <imagen> el personaje junto a su referencia
   guarda <proyecto> personaje <id> [nombre] | lugar <escena> <nombre>   a la biblioteca, para otros videos
-  requisitos                              revisa si la computadora tiene lo necesario y cómo instalarlo
+  requisitos [--instala]                  revisa si la computadora tiene lo necesario; con --instala pone HyperFrames y su skill si faltan
   biblioteca                              lo que ya está guardado
   borrador <proyecto>                     video chico y rápido con sonido
   final <proyecto> [--muestras 60]        video de 1080x1920 (solo rehace los planos que cambiaron)
+        con --en modal [--cuenta X] [--gpus 10]   lo dibuja en gráficas de Modal (opcional, cuesta crédito; sin eso, en esta computadora)
+  modal [cuenta] [--en modal|aqui]        cuentas de Modal conectadas; deja fija una, y dónde dibujar siempre
+  graficos <proyecto>                     anima los títulos, transiciones y cierres (HyperFrames) y muestra cómo quedan
   revisar <proyecto> [--borrador]         comprueba el video terminado
   retrato <proyecto> <escenario> <a,b> <salida.jpg>   foto de los personajes para usarla dentro de la historia
   catalogo [escenarios|personajes|accesorios|animales|poses|emociones|sonidos|...]"""
@@ -37,7 +40,7 @@ def catalogo():
     C = json.loads(m[1]); import sonido; C["sonidos"] = sorted([*sonido.ARCH, *sonido.FAB]); C["musica"] = [*sonido.ANIMO, "ninguna"]; CAT.write_text(json.dumps(C, ensure_ascii=False, indent=1)); shutil.rmtree(g, ignore_errors=True); return C
 
 CAMARA = ["fija", "acerca", "aleja", "sube", "baja", "izquierda", "derecha", "orbita", "sigue", "temblor", "golpe"]
-CLAVES = {"plano": "id encuadre de quien dice dur antes despues camara altura angulo cerca foco lente giro corre con separacion entra sale entraEn saleEn sonidos golpeEn pov objeto luz letrero ambiente".split(), "con": "emocion cara pose mira vista a en camina llora ojos gesto seco cambia mano silla asiento alto modo tarda parpadea".split(), "personaje": "base tipo pelo pelo2 broche semilla marcas ojos cejas labios piel peinado ropa acc mas sin escala voz animal nombre color o".split(), "escena": "cosas escenario lugar op clima luz marca con planos ambiente nota".split(), "historia": "formato titulo idioma personajes voces voz musica subtitulos escenas nota fecha".split()}
+CLAVES = {"plano": "id encuadre de quien dice dur antes despues camara altura angulo cerca foco lente giro corre con separacion entra sale entraEn saleEn sonidos golpeEn pov objeto luz letrero ambiente".split(), "con": "contacto emocion cara pose mira vista a en camina llora ojos gesto seco cambia mano silla asiento alto modo tarda parpadea".split(), "personaje": "base tipo pelo pelo2 broche semilla marcas ojos cejas labios piel peinado ropa acc mas sin escala voz animal nombre color o".split(), "escena": "cosas escenario lugar op clima luz marca con planos ambiente nota".split(), "historia": "graficos formato titulo idioma personajes voces voz musica subtitulos escenas nota fecha".split()}
 TELA = "color patron lineas color3 escala gira acabado simbolo texto imagen hasta medio brilla".split(); ALIAS_P = "telarana cuadros cuadricula puntos jean denim militar punto lana puffer madera piel".split(); ROPA = "torso manga corta sinManga pantalon short medias zapatos descalzo guantes falda metal lado leggings cola aleta".split()
 FORMA = "caja esfera domo cilindro cono aro torno tubo trazo simbolo texto imagen grupo".split(); FORMA_OP = "en gira color tela material brilla redondo escala espejo repite grosor alto ancho tam caras arco recto cerrado rug fondo borde fuente letra doble nota".split()
 LUZ = "base solDir solCol solFuerza solDisco cenit horizonte suelo halo nubes nubeCol cieloFuerza rebote reboteFuerza niebla nieblaCol nieblaCaida nieblaBase nieblaMax rayos estrellas contraste saturacion exposicion resplandor vineta tinteSombra tinteLuz grano relleno lamparas luces emision reflejos causticas viento brilloOjos nota".split()
@@ -84,6 +87,7 @@ def validar(proy, callado=False):
             if n == "pieza": mira(o.get("en", "pecho"), C["partes-del-cuerpo"], "parte del cuerpo", q); o.get("formas") or M.append(f"{q}/pieza: faltan las formas"); n == "pieza" and formas(o.get("formas"), f"{q}/pieza")
             oj = o.get("ojos"); n == "mascara" and oj and oj != "no" and mira(oj if isinstance(oj, str) else oj.get("forma"), C["ojos-mascara"], "forma de ojos", q)
     claves(H, "historia", "historia"); [claves(d, "personaje", q) for q, d in per.items()]; [claves(e, "escena", f"escena {n + 1}") for n, e in enumerate(H.get("escenas", []))]
+    if H.get("graficos"): import graficos; M += graficos.revisa(H, {i for i, *_ in planos(H)})
     H.get("formato") in (None, *FORMATOS) or M.append(f'formato "{H["formato"]}" no existe: usa {", ".join(FORMATOS)}')
     if not per: M.append("faltan los personajes")
     for q, d in per.items():
@@ -175,7 +179,21 @@ def ficha(proy, quien=None, caras=False, grande=False, mu=None):
 def propio(t, i):
     """qué parte de extra.js afecta a este plano: todo si lo nombra o si define piezas nuevas; nada si no"""
     return t if re.search(rf"[\"']?{re.escape(i)}[\"']?\s*:", t) or re.search(r"(EST|E)\.(ACC|LUGARES|POSES|ANIMALES)|REPARTO|ESCENARIOS", t) else ""
-def video(proy, mu, esc, crf, sub, sal, obreros, rapido=False):
+PREF = Path.home() / ".roblox-cine.json"      # preferencias de esta computadora: cuenta de Modal fija, etc.
+def prefs(): return json.loads(PREF.read_text(encoding="utf-8")) if PREF.exists() else {}
+def cuentas():
+    """cuentas de Modal conectadas en esta computadora"""
+    f = Path(os.environ.get("MODAL_CONFIG_PATH") or Path.home() / ".modal.toml"); return re.findall(r"^\[([^\]]+)\]", f.read_text(encoding="utf-8"), re.M) if f.exists() else []
+def modal_listo(cuenta, gpus, tarjeta):
+    """prepara Modal y devuelve el módulo que dibuja allá"""
+    import importlib.util; P = prefs(); cuenta = cuenta or P.get("cuenta") or os.environ.get("MODAL_PROFILE"); C = cuentas()
+    importlib.util.find_spec("modal") or sys.exit(f'Falta Modal: "{sys.executable}" -m pip install modal')
+    if not C and not os.environ.get("MODAL_TOKEN_ID"): sys.exit(f'No hay ninguna cuenta de Modal conectada. Corre esto y acepta en el navegador: "{sys.executable}" -m modal token new --profile NOMBRE')
+    if cuenta and C and cuenta not in C: sys.exit(f"No tengo la cuenta de Modal «{cuenta}». Conectadas: {', '.join(C)}")
+    if not cuenta and len(C) > 1: sys.exit(f"¿Con qué cuenta de Modal? Agrega --cuenta NOMBRE, o déjala fija con: modal NOMBRE. Conectadas: {', '.join(C)}")
+    if cuenta: os.environ["MODAL_PROFILE"] = cuenta
+    os.environ["RC_GPUS"] = str(gpus or P.get("gpus") or 10); os.environ["RC_TARJETA"] = tarjeta or P.get("tarjeta") or "L40S"; import en_modal; return en_modal
+def video(proy, mu, esc, crf, sub, sal, obreros, rapido=False, nube=None):
     H = historia(proy); T = asegura(proy); import sonido; sonido.hacer(proy, True); d = Path(proy) / "pruebas" / sub; d.mkdir(parents=True, exist_ok=True); PZ = planos(H); mot = max(p.stat().st_mtime for p in (SKILL / "motor").glob("*.js")); ex = Path(proy) / "extra.js"; extra = ex.read_text() if ex.exists() else ""; cola = []
     for k, (p, (i, e, q, L)) in enumerate(zip(T["planos"], PZ)):
         a, b = round(p["t0"] * FPS), round((p["t0"] + p["dur"]) * FPS); gente = json.dumps([e.get("con"), q, [f["quien"] for f in p["frases"]]]); per = {n: {x: y for x, y in v.items() if x != "voz"} for n, v in H["personajes"].items()}
@@ -194,6 +212,7 @@ def video(proy, mu, esc, crf, sub, sal, obreros, rapido=False):
             with cerrojo: avance[0] += c[3] - c[2]; s = time.time() - t0; print(f"  {c[1]} listo · {avance[0]}/{tot} cuadros · faltan {s / avance[0] * (tot - avance[0]) / 60:.1f} min", flush=True)
         q.wait(); m = limpia_salida("\n".join(otras))
         if pend or "ERROR" in m: print(f"    {', '.join(c[1] for c in pend.values()) or 'aviso'}: {m or 'no salió el video'}", flush=True)
+    if nube and falta: m = limpia_salida("\n".join(nube.dibuja(proy, falta, T, FPS, mu, esc, crf, rapido))); m and print(f"    {m}", flush=True); falta = []      # en Modal: lo que falte se dice abajo
     grupos = [[] for _ in range(max(1, min(obreros, len(falta))))]
     for c in sorted(falta, key=lambda c: c[2] - c[3]): min(grupos, key=lambda g: sum(x[3] - x[2] for x in g)).append(c)
     TOPE = 12      # tomas por navegador: después se reinicia, para no llenar la memoria en videos largos
@@ -204,7 +223,20 @@ def video(proy, mu, esc, crf, sub, sal, obreros, rapido=False):
     import subtitulos; donde = None
     if H.get("subtitulos") or subtitulos.letreros(H): s = subtitulos.hacer(proy).resolve(); donde = s.parent; a += ["-vf", f"ass={s.name}", "-c:v", "libx264", "-preset", "veryfast" if rapido else "slow", "-crf", str(crf), "-pix_fmt", "yuv420p"]
     else: a += ["-c:v", "copy"]
+    if H.get("graficos"):      # encima del 3D y debajo de los subtítulos
+        import graficos; w0, h0 = medidas(H); G = graficos.hacer(proy, H, T, FPS, w0, h0); k = a.index("-map"); ass = a[a.index("-vf") + 1] if "-vf" in a else None; f = []; u = "0:v"
+        for n, (m, en, du) in enumerate(G): f += [f"[{n + 2}:v]" + (f"scale=iw*{esc}:-2," if esc != 1 else "") + f"setpts=PTS+{en:.4f}/TB[g{n}]", f"[{u}][g{n}]overlay=eof_action=pass:enable='between(t,{en:.4f},{en + du:.4f})'[v{n}]"]; u = f"v{n}"
+        if ass: f.append(f"[{u}]{ass}[fin]"); u = "fin"
+        a = a[:k] + [x for m, _, _ in G for x in ("-i", str(m.resolve()))] + ["-filter_complex", ";".join(f), "-map", f"[{u}]", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast" if rapido else "slow", "-crf", str(crf), "-pix_fmt", "yuv420p"]
     r = corre(a + ["-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", str(sal.resolve())], cwd=donde); donde and r.returncode and "No such filter" in r.stderr and sys.exit("Tu ffmpeg no puede poner subtítulos ni letreros. Corre «requisitos» para ver cómo arreglarlo, o quita \"subtitulos\" y \"letrero\". Los planos ya están hechos y no se repiten."); r.returncode and sys.exit(r.stderr[-800:]); print(f"Video: {sal} · {T['dur']:.1f} s · {sal.stat().st_size / 1e6:.0f} MB · {(time.time() - t0) / 60:.1f} min")
+def hoja_graficos(proy, H, T, G):
+    """cada gráfico en su momento, sobre un cuadro del plano que tiene debajo"""
+    from PIL import Image; d = Path(proy) / "pruebas"; I = []; ts = [e + u * k for _, e, u in G for k in (0.25, 0.6)]
+    if not G: sys.exit('La historia no tiene "graficos". Mira references/graficos.md')
+    nodo(["foto", str(proy), "--t", ",".join(f"{t:.4f}" for t in ts), "--muestras", "10", "--escala", "0.36", "--salida", str(d / "_g")])
+    for j, t in enumerate(ts):
+        m, e, u = G[j // 2]; x = d / "_g.png"; b = d / f"_g-{float(f'{t:.4f}'):.3f}.jpg"; corre(["ffmpeg", "-v", "error", "-y", "-ss", f"{t - e:.4f}", "-i", str(m), "-frames:v", "1", "-pix_fmt", "rgba", str(x)]); im = Image.open(b).convert("RGBA"); im.alpha_composite(Image.open(x).convert("RGBA").resize(im.size)); I.append(im.convert("RGB")); b.unlink(); x.unlink()
+    w, h = I[0].size; n = min(8, len(I)); W = Image.new("RGB", (n * w, -(-len(I) // n) * h)); [W.paste(x, (i % n * w, i // n * h)) for i, x in enumerate(I)]; W.save(d / "graficos.jpg", quality=88); print("Mira", d / "graficos.jpg")
 def nombre(H): return re.sub(r'[/:\\*?"<>|]', "-", H.get("titulo", "video")).strip(" .-") or "video"
 
 def revisar(proy, bor=False):
@@ -240,7 +272,12 @@ def nuevo(proy, ej):
 def main():
     A = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); A.add_argument("orden"); A.add_argument("proyecto", nargs="?"); A.add_argument("resto", nargs="*")
     for n in ("borrador", "autorizado", "todo", "caras", "grande"): A.add_argument("--" + n, action="store_true")
-    A.add_argument("--solo"); A.add_argument("--emociones"); A.add_argument("--planos"); A.add_argument("--por", type=int, default=3); A.add_argument("--muestras", type=int); A.add_argument("--obreros", type=int); A.add_argument("--ejemplo", default="base"); a = A.parse_args(); p = a.proyecto; o = a.orden
+    A.add_argument("--solo"); A.add_argument("--emociones"); A.add_argument("--planos"); A.add_argument("--por", type=int, default=3); A.add_argument("--muestras", type=int); A.add_argument("--obreros", type=int); A.add_argument("--ejemplo", default="base"); A.add_argument("--en", choices=["aqui", "modal"]); A.add_argument("--cuenta"); A.add_argument("--gpus", type=int); A.add_argument("--tarjeta", choices=["T4", "L4", "A10", "L40S"]); a = A.parse_args(); p = a.proyecto; o = a.orden
+    nube = lambda: modal_listo(a.cuenta, a.gpus, a.tarjeta) if (a.en or prefs().get("en")) == "modal" else None
+    if o == "modal":
+        C = cuentas()
+        if p: p in C or sys.exit(f"No tengo la cuenta «{p}». Conectadas: {', '.join(C) or 'ninguna'}"); PREF.write_text(json.dumps({**prefs(), "cuenta": p, **({"gpus": a.gpus} if a.gpus else {}), **({"en": a.en} if a.en else {})}), encoding="utf-8")
+        print(f"Cuentas de Modal conectadas: {', '.join(C) or 'ninguna'}\nPreferencias: {prefs() or 'ninguna; se dibuja en esta computadora'}"); return
     if o == "catalogo": C = catalogo(); print("\n".join(f"{k}: {', '.join(v)}" for k, v in C.items() if not p or p in k)); return
     if o == "biblioteca": biblioteca.indice(); return biblioteca.lista()
     if not p: sys.exit(__doc__)
@@ -259,9 +296,10 @@ def main():
     if o == "cuadros": return cuadros(p, a.planos.split(",") if a.planos else None, a.por, mu=a.muestras or 16)
     if o == "ficha": return ficha(p, a.resto[0].split(",") if a.resto else None, [json.loads(x) if x[:1] == "{" else x for x in a.emociones.split("|" if "{" in a.emociones else ",")] if a.emociones else a.caras, a.grande, a.muestras)
     if o == "imagenes": return imagenes(p, a.planos.split(",") if a.planos else None, a.muestras or 128)
-    if o == "borrador": return video(p, a.muestras or 10, 0.36, 20, "borrador", Path(p) / "pruebas" / "borrador.mp4", a.obreros or a_la_vez(3), True)
-    if o == "final": return video(p, a.muestras or 40, 1, 14, "final", Path(p) / "final" / f"{nombre(historia(p))}.mp4", a.obreros or a_la_vez(2))
+    if o == "borrador": return video(p, a.muestras or 10, 0.36, 20, "borrador", Path(p) / "pruebas" / "borrador.mp4", a.obreros or a_la_vez(3), True, nube())
+    if o == "final": return video(p, a.muestras or 40, 1, 14, "final", Path(p) / "final" / f"{nombre(historia(p))}.mp4", a.obreros or a_la_vez(2), nube=nube())
     if o == "revisar": sys.exit(0 if revisar(p, a.borrador) else 4)
     if o == "retrato": return retrato(p, *a.resto)
+    if o == "graficos": import graficos; validar(p, True) or sys.exit(2); H = historia(p); T = asegura(p); return hoja_graficos(p, H, T, graficos.hacer(p, H, T, FPS, *medidas(H)))
     sys.exit(f"No conozco «{o}».\n{__doc__}")
 if __name__ == "__main__": main()

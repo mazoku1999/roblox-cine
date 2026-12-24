@@ -1,7 +1,85 @@
 {
- "titulo": "¿Prueba: niño & acentos?", "subtitulos": "clasico", "musica": { "animo": "tierna" },
+ "titulo": "¿Prueba: niño & acentos?",
+ "subtitulos": "clasico",
+ "musica": {
+  "animo": "tierna"
+ },
  "personajes": {
-  "sofi": { "tipo": "girl", "pelo": "#ff7ab8", "peinado": "coletas", "mas": [["vestido", { "color": { "color": "#5a2fd0", "patron": "estrella", "lineas": "#ffd86a" } }], "botas"] },
-  "leo": { "base": "bacon", "mas": [["capucha", { "color": "#c8202a" }], ["mascara", { "tipo": "led" }]] } },
- "escenas": [ { "escenario": "parque-de-verano", "clima": "lluvia", "planos": [ { "id": "niño", "encuadre": "dos", "quien": ["sofi", "leo"], "dice": [["sofi", "¡Mañana sí!"]], "antes": 0.1, "despues": 0.1, "con": { "sofi": { "emocion": "ilusion" }, "leo": { "emocion": "enojo/llanto" } } } ] } ]
+  "sofi": {
+   "tipo": "girl",
+   "pelo": "#ff7ab8",
+   "peinado": "coletas",
+   "mas": [
+    [
+     "vestido",
+     {
+      "color": {
+       "color": "#5a2fd0",
+       "patron": "estrella",
+       "lineas": "#ffd86a"
+      }
+     }
+    ],
+    "botas"
+   ]
+  },
+  "leo": {
+   "base": "bacon",
+   "mas": [
+    [
+     "capucha",
+     {
+      "color": "#c8202a"
+     }
+    ],
+    [
+     "mascara",
+     {
+      "tipo": "led"
+     }
+    ]
+   ]
+  }
+ },
+ "escenas": [
+  {
+   "escenario": "parque-de-verano",
+   "clima": "lluvia",
+   "planos": [
+    {
+     "id": "niño",
+     "encuadre": "dos",
+     "quien": [
+      "sofi",
+      "leo"
+     ],
+     "dice": [
+      [
+       "sofi",
+       "¡Mañana sí!"
+      ]
+     ],
+     "antes": 0.1,
+     "despues": 0.1,
+     "con": {
+      "sofi": {
+       "emocion": "ilusion",
+       "contacto": "abrazo"
+      },
+      "leo": {
+       "emocion": "enojo/llanto"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "graficos": [
+  {
+   "tipo": "titulo",
+   "texto": "¡Mañana!",
+   "en": 0,
+   "dura": 1
+  }
+ ]
 }

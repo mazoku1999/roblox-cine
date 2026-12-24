@@ -98,7 +98,9 @@ En `medio`, `americano` y `entero`, si `de` es una lista, la cámara se abre has
 - `emocion`: más de 50, todas en `recursos/hojas/emociones.jpg` (`E catalogo emociones`). Cambia la cara, las cejas, la postura, la energía y las lágrimas. Elige la precisa: `decepcion` no es `triste`, `desprecio` no es `enojo`.
   - **Mezcla:** `"enojo/llanto"` usa ojos y cejas de la primera, y boca de la segunda. Sirve para quien finge: `"triste/feliz"`.
   - **A medida:** `{ "base": "triste", "ojos": "medio", "cejas": [4, -10, -4, 6], "boca": "onda", "extras": ["sudor"] }`. Cejas: alto e inclinación de la izquierda, y luego de la derecha; inclinación positiva es enojo, negativa es pena. Los valores salen de `E catalogo ojos-cara`, `bocas-cara` y `extras-cara`. Para verla: `E ficha <proyecto> <id> --emociones '{...}'`.
-- `pose`: ver `recursos/hojas/poses.jpg`. Para el cariño: `acaricia` (de rodillas, a un animal o un niño), `abraza`, `abraza-agachado`. En un abrazo, pon al otro muy cerca con `en: [0.12, 0.5]`. Las de sentarse ponen un banquito; para otro asiento, `silla` (altura en metros) y `asiento: 0` si el lugar ya tiene uno, o un color. `acostado` se ve mejor con `"altura": "alta"`.
+- `pose`: ver `recursos/hojas/poses.jpg`. Para el cariño: `acaricia` (de rodillas, a un animal o un niño), `abraza`, `abraza-agachado`. Para abrazar a otra persona usa `contacto`. Las de sentarse ponen un banquito; para otro asiento, `silla` (altura en metros) y `asiento: 0` si el lugar ya tiene uno, o un color. `acostado` se ve mejor con `"altura": "alta"`.
+- `contacto`: gestos entre dos personas, con el cuerpo apoyado de verdad y la ropa que lleven: `abrazo`, `mano` (de la mano), `hombro` (mano al hombro), `choca` (chocar palmas). Va en quien lo hace: `"ella": {"contacto": "abrazo"}`. Con más de dos en cuadro, o para que empiece después: `{"tipo": "abrazo", "a": "el", "en": "palabra:perdón"}`. Se colocan solos; quien abraza queda de cara a la cámara. Para caminar de la mano, dale `camina` a los dos con el mismo recorrido, separados 1.1 m.
+  - Con animales: `acaricia` y `abraza-agachado` ponen al animal al alcance y las manos en su cuerpo.
 - `mira`: otro personaje, `camara`, `izquierda`, `derecha`, `perfil`, `atras` o grados. Si no está, miran a la persona con quien hablan aunque no salga en cuadro, y los ejes se respetan solos. `a`: a quién le habla, si no es obvio.
 - `vista`: `frente`, `abajo`, `arriba`, `suelo`.
 - `en: [x, z]`: lugar exacto respecto a la marca, en metros (x derecha, z hacia la cámara).
@@ -161,3 +163,7 @@ En `cambia`, `golpeEn`, `foco` y `sonidos`, el momento puede ser: segundos (`1.2
 ## Subtítulos
 
 `"subtitulos": "clasico"` (`clasico, limpio, rosa, comic`) o con ajustes: `{"estilo": "clasico", "palabras": 2, "altura": 0.72, "resalta": "FF5A7A"}`. Salen de los tiempos reales de la voz, palabra por palabra. Van apagados si no los pides.
+
+## Gráficos
+
+`graficos`: títulos, transiciones, cierres, contadores y partículas animados encima del video. Ver `references/graficos.md`.

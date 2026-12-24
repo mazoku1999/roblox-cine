@@ -585,8 +585,9 @@
         const ll = p.legL || [0, 0, 0.02, 0.03], lr = p.legR || [0, 0, 0.02, 0.03];
         AL.sh.rotation.set(al[0], al[1] || 0, -(al[2] || 0)); AL.elbow.rotation.set(-(al[3] || 0), 0, 0);
         AR.sh.rotation.set(ar[0], -(ar[1] || 0), ar[2] || 0); AR.elbow.rotation.set(-(ar[3] || 0), 0, 0);
-        LL.hip.rotation.set(ll[0], ll[1] || 0, -(ll[2] || 0)); LL.knee.rotation.set(ll[3] || 0, 0, 0);
-        LR.hip.rotation.set(lr[0], -(lr[1] || 0), lr[2] || 0); LR.knee.rotation.set(lr[3] || 0, 0, 0);
+        const apo = p.noGround || p.desliza ? 0 : -Math.asin(Math.max(-0.5, Math.min(0.5, (p.sway || 0) / 2)));      // la cadera se mece y los pies no se mueven del sitio
+        LL.hip.rotation.set(ll[0], ll[1] || 0, -(ll[2] || 0) + apo); LL.knee.rotation.set(ll[3] || 0, 0, 0);
+        LR.hip.rotation.set(lr[0], -(lr[1] || 0), (lr[2] || 0) + apo); LR.knee.rotation.set(lr[3] || 0, 0, 0);
         const c = p.chest || [0, 0, 0]; chest.rotation.set(c[0], c[1], c[2]);
         const h = p.head || [0, 0, 0]; neck.rotation.set(h[0], h[1], h[2]);
         body.rotation.set(p.lean || 0, p.twist || 0, p.tilt || 0);
@@ -605,10 +606,10 @@
   const S = Math.sin, C = Math.cos, mx = Math.max;
   const P = {
     idle(t, s) {
-      s = s || 0; const br = S(t * 2.1 + s);
+      s = s || 0; const br = S(t * 2.1 + s), pe = Math.tanh(2.2 * S(t * 0.62 + s * 1.9)); // pe: cambia el peso de una pierna a la otra y se queda un rato
       return { chest: [0.02 + br * 0.012, S(t * 0.5 + s) * 0.03, 0], head: [0.03 * S(t * 0.9 + s), 0.08 * S(t * 0.6 + s), 0],
         armL: [0.05 * S(t * 1.3 + s), 0, 0.07, 0.16], armR: [0.05 * S(t * 1.3 + s + 1.2), 0, 0.07, 0.16],
-        legL: [0, 0, 0.04, 0.05], legR: [0, 0, 0.04, 0.05], sway: 0.04 * S(t * 0.7 + s) };
+        legL: [0, 0, 0.04, 0.05 + 0.05 * mx(0, -pe)], legR: [0, 0, 0.04, 0.05 + 0.05 * mx(0, pe)], sway: 0.075 * pe };
     },
     sad(t, s) {
       s = s || 0;

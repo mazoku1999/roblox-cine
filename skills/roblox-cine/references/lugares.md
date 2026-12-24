@@ -19,6 +19,10 @@ Primero mira si un escenario listo sirve (`recursos/hojas/escenarios.jpg`): tien
 
 - Una cosa grande y lejana (una nube, una montaña) puede echar sombra sobre los personajes: `"sombra": false`.
 
+## Detalles que ya vienen
+
+Los escenarios traen cosas pequeñas en el suelo (piedritas, hojas, conchas, confeti, pétalos) y las casas están terminadas para verse de cerca: porche, faroles, canaletas, jardineras, cortinas. `"op": { "detalles": false }` los quita, para un lugar limpio o abandonado.
+
 ## Tormenta
 
 `"clima": "tormenta"` funciona en cualquier lugar: lluvia, cielo cerrado sin estrellas, relámpagos que iluminan todo y su trueno un instante después. En interiores se ve el destello y se oye apagado. En `exterior` combínalo con `"hora": "tormenta"`. El primer relámpago cae entre el segundo 1 y el 3 del video, y luego cada 4 o 5 segundos; `luz.rayos`, en cambio, son los rayos de sol entre la neblina.

@@ -5,7 +5,7 @@ El motor ya las cumple. Están aquí para no deshacerlas al programar algo nuevo
 **Personajes**
 - Cuerpo, cabeza y cara son los clásicos de bloques y no se rediseñan. La calidad sube en luz, lugares, agua, telas y cámara.
 - **Manos:** vacía, el bloque clásico. Al sostener algo se abre en garra gordita tipo LEGO. Nunca dedos ni pulgar.
-- Brazos pegados al hombro en cualquier pose, y sin chocar entre personajes.
+- Brazos pegados al hombro en cualquier pose. Nadie atraviesa a nadie, ni su propia ropa: se tocan solo cuando la historia lo pide (`contacto`).
 - Ningún pelo encima ni a través de un sombrero.
 - Los accesorios se apoyan en algo real y parecen de su material. Nada flotando.
 
@@ -18,7 +18,7 @@ El motor ya las cumple. Están aquí para no deshacerlas al programar algo nuevo
 - La música no tapa las voces y los sonidos no se cortan de golpe.
 
 **Forma de trabajar**
-- Entrega solo lo que pidió: si quiere la imagen, solo la imagen.
+- Entrega solo lo que pidió: si quiere la imagen, solo la imagen. Los videos se mandan como archivo en el chat, para verlos o descargarlos.
 - No guardes nada en la biblioteca si no lo pidió: ofrécelo y espera su sí.
 - Di el costo antes de gastar y no borres sus videos sin preguntar.
 - No escribas letras de canciones, ni copies portadas, ni imites voces de personas reales sin permiso.

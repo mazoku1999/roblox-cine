@@ -10,5 +10,8 @@ def revisa():
     fa = [p for m, p in (("numpy", "numpy"), ("scipy", "scipy"), ("PIL", "pillow")) if not importlib.util.find_spec(m)]; di(not fa, "numpy, scipy y pillow", *[f'"{sys.executable}" -m pip install {" ".join(fa)}'] * 3)
     r = subprocess.run([shutil.which("node"), str(Path(__file__).with_name("render.mjs")), "navegador"], capture_output=True, text=True) if v else None; b = (r.stdout.strip().splitlines() or [""])[-1] if r and not r.returncode else ""; di(bool(b), f"Navegador para dibujar ({b or 'no encontré Chrome, Edge ni Chromium'})", "instala Google Chrome", "instala Google Chrome", "npx -y playwright install --with-deps chromium  (o indica su ruta en la variable CHROME)")
     di(so < 2 or bool(shutil.which("espeak-ng") or shutil.which("espeak")), "Voz gratis de prueba", "", "", "sudo apt install espeak-ng")
+    if v:
+        import graficos; "--instala" in sys.argv and graficos.instala(True); h, k = graficos.hay(), graficos.skill(); print(f"{'✓' if h else '•'} HyperFrames para títulos y transiciones" + ("" if h else ": se instala solo la primera vez que lo uses, o ya con «requisitos --instala»")); h and not k and print("• Falta la skill de HyperFrames (para gráficos a medida): «requisitos --instala»")
+    print(("✓" if importlib.util.find_spec("modal") else "•") + " Modal, opcional, para dibujar en gráficas de la nube" + ("" if importlib.util.find_spec("modal") else f': "{sys.executable}" -m pip install modal'))
     print("Todo listo." if not mal else "Falta lo marcado con ✗."); return 1 if mal else 0
 if __name__ == "__main__": sys.exit(revisa())
