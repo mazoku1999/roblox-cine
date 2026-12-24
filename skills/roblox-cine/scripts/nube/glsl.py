@@ -8,7 +8,7 @@ COMP = {'float': 1, 'vec2': 2, 'vec3': 3, 'vec4': 4, 'mat2': 4, 'mat3': 9, 'mat4
 def prep(s):
     s = re.sub(r'^\s*#(version|extension|pragma).*$', '', s, flags=re.M)
     return subprocess.run(CPP, input=s, capture_output=True, text=True).stdout
-CPP = ['cpp', '-P', '-undef', '-w', '-x', 'c', '-'] if __import__('shutil').which('cpp') and __import__('sys').platform != 'darwin' else ['clang', '-E', '-P', '-undef', '-w', '-x', 'c', '-']
+CPP = ['cpp', '-P', '-undef', '-w', '-x', 'c', '-'] if __import__('shutil').which('cpp') and __import__('sys').platform != 'darwin' else [next((x for x in ('clang', 'cpp', 'gcc') if __import__('shutil').which(x)), 'cpp'), '-E', '-P', '-undef', '-w', '-x', 'c', '-']
 def tokens(s): return [(('e' if m[1] else 'n' if m[2] else 'i' if m[3] else 'o'), m[0]) for m in TOK.finditer(s)]
 def sig(t, i):
     i += 1
@@ -165,9 +165,6 @@ def traduce(p):
     cod += 'template<class S> D void lee_atr(S& s,const Dib& d,u32 vid,u32 ins){' + ''.join(la) + '}\ntemplate<class S> D void pon_var(const S& s,float* o){' + gv + '}\ntemplate<class S> D void lee_var(S& s,const float* v0,const float* v1,const float* v2,vec3 b){' + ''.join(lf) + '}\n'
     cod += ('#define LLENO 1\n' if lleno else '') + '#include "prog.h"\n'
     return cod, dict(nv=nv, lleno=lleno, prof=prof, mata=mata)
-if __name__ == '__main__':
-    import sys, json, struct
-    for f in sys.argv[1:]:
-        b = open(f, 'rb').read(); h = struct.unpack('8I', b[:32]); j = json.loads(b[32:32 + h[1]])
-        for p in j['progs']:
-            c, i = traduce(p); open(f'/tmp/p{p["id"]}.cu', 'w').write(c); print(p['id'], i, len(c))
+if __name__ == '__main__':      # --prueba: traduce un shader chico, para saber si el traductor funciona en esta computadora
+    c, i = traduce({'id': 1, 'vs': 'uniform mat4 m; in vec3 position; out vec2 v; void main(){ v=position.xy*.5; gl_Position=m*vec4(position,1.); }', 'fs': 'uniform vec3 c; in vec2 v; layout(location=0) out vec4 s; void main(){ s=vec4(c*v.x,1.); s.rgb*=2.; }', 'at': [['position', 0x8B51, 0]], 'un': [['m[0]', 0x8B5C, 1, 0], ['c', 0x8B51, 1, 16]]})
+    assert 'struct VS' in c and 's.r3<0>()*=2.f' in c and i['nv'] == 2, c; print('traductor de shaders: bien')

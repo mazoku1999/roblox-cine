@@ -23,7 +23,9 @@ jobs:
       - run: mkdir -p "mi video" && cp .github/prueba/historia.json "mi video/" && $E requisitos
       - run: $E validar "mi video" && $E voces "mi video" --borrador
       - run: time $E cuadros "mi video" --por 1
+      - run: time $E graficos "mi video"
       - run: time $E borrador "mi video" --muestras 4
+      - run: python skills/roblox-cine/scripts/nube/glsl.py --prueba
       - run: $E revisar "mi video" --borrador
       - if: always()
         uses: actions/upload-artifact@v4

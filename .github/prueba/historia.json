@@ -77,9 +77,9 @@
  "graficos": [
   {
    "tipo": "titulo",
-   "texto": "¡Mañana!",
-   "en": 0,
-   "dura": 1
+   "texto": "Prueba: ñandú",
+   "en": 0.1,
+   "dura": 0.8
   }
  ]
 }
