@@ -30,7 +30,8 @@
     P.pose({}); return P;
   };
   // mirada natural: parpadeo irregular
-  E.parpadeo = (t, s = 0) => { const p = 2.7 + 0.8 * Math.sin(s * 9), u = ((t + s * 1.7) % p) / p, d = Math.abs(u - 0.5) * p; return d < 0.075 ? 1 - d / 0.075 : 0; };
+  // parpadeo natural: cada 2 a 4 segundos, a destiempo, a veces doble; unos 3 cuadros cerrado y uno a medias al bajar y al subir
+  E.parpadeo = (t, s = 0) => { const P = 2.9, n = Math.floor((t + s * 1.7) / P), r = E.azar(n * 31 + Math.round(s * 10) + 7), c = (0.2 + 0.6 * r()) * P, x = t + s * 1.7 - n * P, f = (d) => (d < 0.065 ? 1 : d < 0.115 ? 0.5 : 0); return Math.max(f(Math.abs(x - c)), r() < 0.22 ? f(Math.abs(x - c - 0.3)) : 0); };
   // fuegos artificiales: chispas que salen, frenan y caen con su propio brillo
   E.cohetes = function (padre, lista) { const N = 150, m = new T.InstancedMesh(new T.SphereGeometry(1, 6, 5), new T.MeshBasicMaterial({ color: 0xffffff }), N * lista.length); m.frustumCulled = false; m.userData.vivo = 1; const M = new T.Matrix4(), v = new T.Vector3(), d = new T.Vector3(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), s = new T.Vector3(), K = new T.Color(), r = azar(33), D = lista.map(() => Array.from({ length: N }, () => { const z = r() * 2 - 1, a = r() * 6.283, w = Math.sqrt(1 - z * z); return [w * Math.cos(a), z, w * Math.sin(a), 0.82 + r() * 0.3, r()]; })); padre.add(m);
     const pos = (L, e, u) => { const f = (1 - Math.exp(-2.6 * u)) / 2.6; return v.set(L.p[0] + e[0] * e[3] * L.v * f, L.p[1] + e[1] * e[3] * L.v * f - 0.9 * u * u, L.p[2] + e[2] * e[3] * L.v * f); };

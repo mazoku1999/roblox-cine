@@ -31,7 +31,7 @@ def de_prueba(H, q):
     return v
 def pega(y, sal, vel=1.0):
     """recorta silencios de los bordes y guarda"""
-    a, b = suena(y); y = y[max(0, int((a - 0.04) * SR)):int((b + 0.10) * SR)]; guardar(sal, y / max(1e-6, np.abs(y).max()) * 0.85)
+    a, b = suena(y); y = y[max(0, int((a - 0.06) * SR)):int((b + 0.22) * SR)].copy(); f, g = min(len(y) // 4, int(0.02 * SR)), min(len(y) // 3, int(0.12 * SR)); y[:f] *= np.linspace(0, 1, f); y[len(y) - g:] *= np.linspace(1, 0, g) ** 1.5; guardar(sal, y / max(1e-6, np.abs(y).max()) * 0.85)
     if abs(vel - 1) > 0.01: t = str(sal) + ".t.wav"; estira(sal, t, vel); os.replace(t, sal)
 
 def mac(L, v, sal, H, q, idi):
@@ -62,7 +62,8 @@ def sistema(L, v, sal, H, q, idi):
 def elevenlabs(L, v, sal, H, q, idi):
     if not v.get("id"): sys.exit(f'Falta "id" de la voz de ElevenLabs para {q}. Búscala con: npx -y @elevenlabs/cli@latest voices search')
     with tempfile.TemporaryDirectory() as d:
-        a = ["npx", "-y", "@elevenlabs/cli@latest", "text-to-speech", "convert", "--voice-id", v["id"], "--text", L["texto"] if "v3" in v.get("modelo", "") else quita_marcas(L["texto"]), "--model-id", v.get("modelo", "eleven_multilingual_v2"), "--output-format", "mp3_44100_128", "-o", d + "/a.mp3"]
+        a = ["npx", "-y", "@elevenlabs/cli@latest", "text-to-speech", "convert", "--voice-id", v["id"], "--text", L["texto"] if any(k in v.get("modelo", "") for k in ("v3", "v4")) else quita_marcas(L["texto"]), "--model-id", v.get("modelo", "eleven_multilingual_v2"), "--output-format", "mp3_44100_128", "-o", d + "/a.mp3"]
+        if "v4" in v.get("modelo", ""): a += ["--language-code", idi]
         if v.get("ajustes"): a += ["--voice-settings", json.dumps(v["ajustes"])]
         if v.get("semilla") is not None: a += ["--seed", str(v["semilla"])]
         r = corre(a)

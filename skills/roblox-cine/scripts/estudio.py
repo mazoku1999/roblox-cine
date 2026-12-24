@@ -37,7 +37,7 @@ def catalogo():
     C = json.loads(m[1]); import sonido; C["sonidos"] = sorted([*sonido.ARCH, *sonido.FAB]); C["musica"] = [*sonido.ANIMO, "ninguna"]; CAT.write_text(json.dumps(C, ensure_ascii=False, indent=1)); shutil.rmtree(g, ignore_errors=True); return C
 
 CAMARA = ["fija", "acerca", "aleja", "sube", "baja", "izquierda", "derecha", "orbita", "sigue", "temblor", "golpe"]
-CLAVES = {"plano": "id encuadre de quien dice dur antes despues camara altura angulo cerca foco lente giro corre con separacion entra sale entraEn saleEn sonidos golpeEn pov objeto luz letrero ambiente".split(), "con": "emocion cara pose mira vista a en camina llora ojos gesto seco cambia mano silla asiento alto modo tarda".split(), "personaje": "base tipo pelo pelo2 broche semilla marcas ojos cejas labios piel peinado ropa acc mas sin escala voz animal nombre color o".split(), "escena": "cosas escenario lugar op clima luz marca con planos ambiente nota".split(), "historia": "formato titulo idioma personajes voces voz musica subtitulos escenas nota fecha".split()}
+CLAVES = {"plano": "id encuadre de quien dice dur antes despues camara altura angulo cerca foco lente giro corre con separacion entra sale entraEn saleEn sonidos golpeEn pov objeto luz letrero ambiente".split(), "con": "emocion cara pose mira vista a en camina llora ojos gesto seco cambia mano silla asiento alto modo tarda parpadea".split(), "personaje": "base tipo pelo pelo2 broche semilla marcas ojos cejas labios piel peinado ropa acc mas sin escala voz animal nombre color o".split(), "escena": "cosas escenario lugar op clima luz marca con planos ambiente nota".split(), "historia": "formato titulo idioma personajes voces voz musica subtitulos escenas nota fecha".split()}
 TELA = "color patron lineas color3 escala gira acabado simbolo texto imagen hasta medio brilla".split(); ALIAS_P = "telarana cuadros cuadricula puntos jean denim militar punto lana puffer madera piel".split(); ROPA = "torso manga corta sinManga pantalon short medias zapatos descalzo guantes falda metal lado leggings cola aleta".split()
 FORMA = "caja esfera domo cilindro cono aro torno tubo trazo simbolo texto imagen grupo".split(); FORMA_OP = "en gira color tela material brilla redondo escala espejo repite grosor alto ancho tam caras arco recto cerrado rug fondo borde fuente letra doble nota".split()
 LUZ = "base solDir solCol solFuerza solDisco cenit horizonte suelo halo nubes nubeCol cieloFuerza rebote reboteFuerza niebla nieblaCol nieblaCaida nieblaBase nieblaMax rayos estrellas contraste saturacion exposicion resplandor vineta tinteSombra tinteLuz grano relleno lamparas luces emision reflejos causticas viento brilloOjos nota".split()
@@ -181,13 +181,24 @@ def video(proy, mu, esc, crf, sub, sal, obreros, rapido=False):
         a, b = round(p["t0"] * FPS), round((p["t0"] + p["dur"]) * FPS); gente = json.dumps([e.get("con"), q, [f["quien"] for f in p["frases"]]]); per = {n: {x: y for x, y in v.items() if x != "voz"} for n, v in H["personajes"].items()}
         h = huella({x: y for x, y in e.items() if x != "planos"}, q, per, b - a, propio(extra, i), {n: v[a:b] for n, v in T["bocas"].items()}, k == 0, k == len(PZ) - 1, mu, esc, crf, mot); f = d / f"{k + 1:03d}_{limpia(i)}_{h}.mp4"; cola.append((k, i, a, b, f))
     falta = [c for c in cola if not c[4].exists()]; tot = sum(c[3] - c[2] for c in falta); print(f"{len(cola)} planos; {len(falta)} por renderizar ({tot} cuadros).", flush=True); t0 = time.time(); hecho = 0
-    def uno(c):
-        k, i, a, b, f = c; tmp = f.with_suffix(".tmp.mp4"); co, m = nodo(["video", proy, "--muestras", str(mu), "--escala", str(esc), "--crf", str(crf), "--desde", f"{a / FPS:.5f}", "--hasta", f"{b / FPS:.5f}", "--salida", str(tmp)] + (["--rapido"] if rapido else []))
-        if co or not tmp.exists() or tmp.stat().st_size < 1000: return i, b - a, m or "no salió el video"
-        tmp.replace(f); return i, b - a, m if "ERROR" in m else ""
-    with cf.ThreadPoolExecutor(obreros) as ex2:
-        for r in cf.as_completed([ex2.submit(uno, c) for c in sorted(falta, key=lambda c: c[2] - c[3])]):
-            i, n, m = r.result(); hecho += n; s = time.time() - t0; print(f"  {i} listo · {hecho}/{tot} cuadros · faltan {s / hecho * (tot - hecho) / 60:.1f} min" + (f"\n    {m}" if m else ""), flush=True)
+    import threading; cerrojo = threading.Lock(); avance = [0]
+    def tanda(G):
+        """varias tomas en un solo navegador: el arranque (unos 30 s) se paga una vez y no en cada toma"""
+        li = d / f"_tanda{G[0][0]}.json"; li.write_text(json.dumps([{"desde": a / FPS, "hasta": b / FPS, "salida": str(f.with_suffix(".tmp.mp4").resolve())} for k, i, a, b, f in G]), encoding="utf-8"); otras, pend = [], dict(enumerate(G))
+        q = subprocess.Popen([shutil.which("node"), REN, "video", str(proy), "--muestras", str(mu), "--escala", str(esc), "--crf", str(crf), "--lista", str(li)] + (["--rapido"] if rapido else []), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        for l in q.stdout:
+            z = re.match(r"TRAMO bien (\d+)", l); c = pend.get(int(z[1])) if z else None; tmp = c and c[4].with_suffix(".tmp.mp4")
+            if not z: re.search(r"\d+/\d+ cuadros|^listo:", l) or otras.append(l.rstrip()); continue
+            if not tmp.exists() or tmp.stat().st_size < 1000: continue
+            tmp.replace(c[4]); pend.pop(int(z[1]))
+            with cerrojo: avance[0] += c[3] - c[2]; s = time.time() - t0; print(f"  {c[1]} listo · {avance[0]}/{tot} cuadros · faltan {s / avance[0] * (tot - avance[0]) / 60:.1f} min", flush=True)
+        q.wait(); m = limpia_salida("\n".join(otras))
+        if pend or "ERROR" in m: print(f"    {', '.join(c[1] for c in pend.values()) or 'aviso'}: {m or 'no salió el video'}", flush=True)
+    grupos = [[] for _ in range(max(1, min(obreros, len(falta))))]
+    for c in sorted(falta, key=lambda c: c[2] - c[3]): min(grupos, key=lambda g: sum(x[3] - x[2] for x in g)).append(c)
+    TOPE = 12      # tomas por navegador: después se reinicia, para no llenar la memoria en videos largos
+    def obrero(g): g = sorted(g); [tanda(g[n:n + TOPE]) for n in range(0, len(g), TOPE)]
+    with cf.ThreadPoolExecutor(len(grupos)) as ex2: list(ex2.map(obrero, grupos))
     if any(not c[4].exists() for c in cola): sys.exit("Faltan planos: corrige lo que dice arriba y vuelve a correr el mismo comando; lo ya hecho no se repite.")
     l = d / "lista.txt"; l.write_text("".join("file '" + c[4].resolve().as_posix().replace("'", "'\\''") + "'\n" for c in cola)); sal.parent.mkdir(parents=True, exist_ok=True); a = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(l.resolve()), "-i", str((Path(proy) / "mezcla.wav").resolve()), "-map", "0:v", "-map", "1:a"]
     import subtitulos; donde = None
@@ -249,7 +260,7 @@ def main():
     if o == "ficha": return ficha(p, a.resto[0].split(",") if a.resto else None, [json.loads(x) if x[:1] == "{" else x for x in a.emociones.split("|" if "{" in a.emociones else ",")] if a.emociones else a.caras, a.grande, a.muestras)
     if o == "imagenes": return imagenes(p, a.planos.split(",") if a.planos else None, a.muestras or 128)
     if o == "borrador": return video(p, a.muestras or 10, 0.36, 20, "borrador", Path(p) / "pruebas" / "borrador.mp4", a.obreros or a_la_vez(3), True)
-    if o == "final": return video(p, a.muestras or 60, 1, 14, "final", Path(p) / "final" / f"{nombre(historia(p))}.mp4", a.obreros or a_la_vez(2))
+    if o == "final": return video(p, a.muestras or 40, 1, 14, "final", Path(p) / "final" / f"{nombre(historia(p))}.mp4", a.obreros or a_la_vez(2))
     if o == "revisar": sys.exit(0 if revisar(p, a.borrador) else 4)
     if o == "retrato": return retrato(p, *a.resto)
     sys.exit(f"No conozco «{o}».\n{__doc__}")

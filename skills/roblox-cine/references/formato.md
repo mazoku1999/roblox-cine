@@ -103,7 +103,7 @@ En `medio`, `americano` y `entero`, si `de` es una lista, la cámara se abre has
 - `vista`: `frente`, `abajo`, `arriba`, `suelo`.
 - `en: [x, z]`: lugar exacto respecto a la marca, en metros (x derecha, z hacia la cámara).
 - `camina: {"de": [x, z], "a": [x, z], "desde": 0, "hasta": 2}`: camina o corre según la velocidad, con sus pasos sonando.
-- `llora`: 0 a 1. `ojos`: `cerrados`, o hacia dónde mira sin mover la cabeza: `izquierda, derecha, arriba, abajo` o `[x, y]` de −1 a 1. Desviar la mirada dice más que un diálogo. `gesto: 0` apaga las manos al hablar. `seco: 1` si la lluvia no lo moja.
+- `llora`: 0 a 1. `ojos`: `cerrados`, o hacia dónde mira sin mover la cabeza: `izquierda, derecha, arriba, abajo` o `[x, y]` de −1 a 1. Desviar la mirada dice más que un diálogo. `gesto: 0` apaga las manos al hablar. Todos parpadean solos, a destiempo; `parpadea: false` lo quita (alguien poseído, una estatua). `seco: 1` si la lluvia no lo moja.
 - `cambia`: lista de `[cuándo, qué cambia]`. Acepta `emocion`, `pose`, `mira`, `vista`, `llora`, `modo`. Cada cambio se mantiene hasta el siguiente. `tarda` es la duración de la transición (0.38).
 
 ## Objetos en la mano
@@ -154,6 +154,7 @@ En `cambia`, `golpeEn`, `foco` y `sonidos`, el momento puede ser: segundos (`1.2
 - `animo`: `triste, tierna, romantica, alegre, epica, suspenso, ninguna`. La música se compone por código, cambia de acorde en los cortes y baja sola cuando alguien habla. Se puede monetizar.
 - `giro`: plano donde cambia al ánimo de `despues`. `sube`: planos donde crece; si no está, el último.
 - Canción del usuario: `{"archivo": "cancion.mp3", "desde": 34.5, "volumen": 0.9}`. Avísale si la canción es de otra persona: puede bloquear la monetización.
+- Pista propia ya mezclada (música con efectos): `{"archivo": "pista.wav", "nivela": false}`. Respeta tus niveles y solo baja un poco cuando alguien habla. Sin `nivela: false`, los efectos suaves se inflan y el volumen sube y baja en cada frase.
 - `sonidos` en un plano: `[["ladrido", 0.5], ["trueno", "palabra:nunca", -12], ["mi-audio.wav", 0]]` (nombre, momento, volumen en dB). Lista: `E catalogo sonidos`.
 - Ya suenan solos: lluvia, viento, ciudad, gente, pájaros, grillos, olas, fuego, pasos, gotas en el paraguas, notificaciones, vibración, papel y golpes de cámara.
 

@@ -615,25 +615,28 @@
       return { chest: [0.3 + 0.015 * S(t * 1.4 + s), 0, 0], head: [0.42 + 0.03 * S(t * 0.8 + s), 0.05 * S(t * 0.5 + s), 0.04],
         armL: [0.3, 0, 0.02, 0.06], armR: [0.3, 0, 0.02, 0.06], legL: [0, 0, 0.02, 0.06], legR: [0, 0, 0.02, 0.06] };
     },
-    // caminar sin que los pies resbalen: v = velocidad (u/s), a = amplitud de la zancada
+    // PASO: dónde va cada pie. u = fase 0..1 de esa pierna. Mientras pisa, el pie retrocede justo lo que avanza el cuerpo (no resbala);
+    // luego se levanta y pasa adelante. Con cinemática inversa sale el ángulo de cadera y rodilla. Sirve para cualquier criatura de dos piernas.
+    // o: { L medio paso, D parte del ciclo que pisa, H cuánto levanta el pie, m muslo, p pierna, h alto de cadera, punta, talon (planta rígida) }
+    paso(u, o) {
+      u = ((u % 1) + 1) % 1; const { L, D, H, m = 1, p = 1.01, h, punta = 0.28, talon = 0.23 } = o; let x, y = 0;
+      if (u < D) x = L * (1 - (2 * u) / D); else { const s = (u - D) / (1 - D), v = (-2 * L * (1 - D)) / D, s2 = s * s, s3 = s2 * s; x = -L * (2 * s3 - 3 * s2 + 1) + v * (s3 - 2 * s2 + s) + L * (3 * s2 - 2 * s3) + v * (s3 - s2); y = H * Math.pow(S(Math.PI * Math.pow(s, 0.85)), 1.2); }
+      // el pie rueda: apoya el talón, luego la planta y despega de la punta. La esquina que toca es la que se queda fija en el piso
+      const sol = (c) => { const q = Math.hypot(p, c), X = x + c, Y = h - y, d = Math.min(m + q - 0.0005, Math.hypot(X, Y)), ac = (n) => Math.acos(Math.max(-1, Math.min(1, n))), e = Math.atan2(c, p), th = Math.atan2(X, Y) + ac((m * m + d * d - q * q) / (2 * m * d)), b = Math.max(0.02, Math.PI - ac((m * m + q * q - d * d) / (2 * m * q)) + e); return { a: -th, b, f: b - th }; };
+      const A = sol(punta), B = sol(-talon), w = A.f > 0 ? (B.f < 0 && x > 0 && u < D ? 0 : 1) : B.f < 0 ? 0 : Math.abs(A.f) / (Math.abs(A.f) + Math.abs(B.f) + 1e-6) < 0.5 ? 1 : 0, a = w ? A.a : B.a, b = w ? A.b : B.b;
+      const f = a + b, bajo = h - m * C(a) - p * C(f) - Math.max(0.5 * S(f), -0.4 * S(f));      // qué tan abajo queda la orilla del zapato
+      return { cadera: a, rodilla: b, x, y, f, bajo, pisa: u < D };
+    },
+    // caminar: v = velocidad (u/s), a = amplitud de la zancada
     walk(t, v, a, mood) {
-      v = v || 2.2; a = a || 0.42;
-      const w = (v * Math.PI * 2) / (8 * Math.sin(a)); const ph = t * w;
-      const sad = mood === "sad";
-      const aa = sad ? a * 0.55 : a;
-      const kL = 0.08 + mx(0, C(ph)) * 0.95 * a, kR = 0.08 + mx(0, -C(ph)) * 0.95 * a;
-      const armA = sad ? 0.12 : 0.55;
-      return {
-        legL: [-S(ph) * a, 0, 0.03, kL], legR: [S(ph) * a, 0, 0.03, kR],
-        armL: [S(ph) * a * armA + (sad ? 0.3 : 0), 0, 0.07, 0.22 + mx(0, -S(ph)) * 0.3], armR: [-S(ph) * a * armA + (sad ? 0.3 : 0), 0, 0.07, 0.22 + mx(0, S(ph)) * 0.3],
-        chest: [(sad ? 0.3 : 0.04), S(ph) * (sad ? 0.03 : 0.07), 0], head: [sad ? 0.38 : 0.02, -S(ph) * 0.04, 0],
-        sway: S(ph) * 0.05, w,
-      };
+      v = v || 2.2; const sad = mood === "sad", D = 0.62, L = Math.min(0.6, (0.25 + 0.108 * v) * ((a || 0.42) / 0.42)) * (sad ? 0.8 : 1), T = (2 * L) / (v * D), u = t / T, w = (2 * Math.PI) / T, ph = u * 2 * Math.PI;
+      const h = (sad ? 1.94 : 1.988) + 0.018 * C(2 * (ph - Math.PI * D)), o = { L, D, H: sad ? 0.06 : 0.12, h }, l = P.paso(u, o), r = P.paso(u + 0.5, o), g = S(ph + 0.9), k = Math.min(1.25, L / 0.58), br = sad ? 0.14 : 0.46 * k;
+      return { noGround: true, bob: h - 2 - 0.55 * Math.min(0, l.bajo, r.bajo), legL: [l.cadera, 0, 0.02, l.rodilla], legR: [r.cadera, 0, 0.02, r.rodilla], armL: [g * br + (sad ? 0.28 : 0), 0, 0.07, 0.16 + mx(0, -g) * 0.3 * k], armR: [-g * br + (sad ? 0.28 : 0), 0, 0.07, 0.16 + mx(0, g) * 0.3 * k],
+        chest: [sad ? 0.3 : 0.05 + 0.012 * C(2 * ph), g * (sad ? 0.03 : 0.085 * k), 0], head: [(sad ? 0.38 : 0.0) - 0.014 * C(2 * ph), -g * (sad ? 0.03 : 0.07 * k), 0], tilt: 0.018 * S(ph + 0.5), sway: -0.055 * S(ph + 0.5), w };
     },
     run(t, v) {
-      v = v || 6; const a = 0.75; const w = (v * Math.PI * 2) / (8 * Math.sin(a)) ; const ph = t * w;
-      return { legL: [-S(ph) * a, 0, 0.03, 0.2 + mx(0, C(ph)) * 1.4], legR: [S(ph) * a, 0, 0.03, 0.2 + mx(0, -C(ph)) * 1.4],
-        armL: [S(ph) * 0.9, 0, 0.1, 1.4], armR: [-S(ph) * 0.9, 0, 0.1, 1.4], chest: [0.22, S(ph) * 0.1, 0], head: [-0.1, 0, 0], bob: Math.abs(C(ph)) * 0.18 };
+      v = v || 6; const D = 0.36, L = Math.min(0.95, 0.42 + 0.07 * v), T = (2 * L) / (v * D), u = t / T, ph = u * 2 * Math.PI, h = 1.76 - 0.075 * C(2 * (ph - Math.PI * D)), o = { L, D, H: 0.62, h }, l = P.paso(u, o), r = P.paso(u + 0.5, o), g = S(ph + 0.7);
+      return { noGround: true, bob: h - 2 - 0.55 * Math.min(0, l.bajo, r.bajo), legL: [l.cadera, 0, 0.03, l.rodilla], legR: [r.cadera, 0, 0.03, r.rodilla], armL: [g * 0.95 - 0.1, 0, 0.1, 1.45], armR: [-g * 0.95 - 0.1, 0, 0.1, 1.45], chest: [0.2, g * 0.13, 0], head: [-0.12, -g * 0.1, 0], tilt: 0.02 * S(ph), sway: -0.03 * S(ph) };
     },
     skate(t) {
       const ph = t * 3.1;

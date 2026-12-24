@@ -58,14 +58,17 @@ try {
       await ev(`EST.cuadro(${t}, ${N}, true)`); console.log(n, ((Date.now() - t0) / 1000).toFixed(1) + "s");
     }
   } else {
-    const fps = I.fps, d0 = num("desde", 0), d1 = num("hasta", I.dur), n0 = Math.round(d0 * fps), n1 = Math.round(d1 * fps), out = path.resolve(op.salida || "salida.mp4");
+    const fps = I.fps, tramos = op.lista ? JSON.parse(fs.readFileSync(path.resolve(op.lista), "utf8")) : [{ desde: num("desde", 0), hasta: num("hasta", I.dur), salida: op.salida || "salida.mp4" }];      // --lista: varias tomas sin cerrar el navegador
+    for (const [nt, tr] of tramos.entries()) {
+    const n0 = Math.round(tr.desde * fps), n1 = Math.round(tr.hasta * fps), out = path.resolve(tr.salida);
     const a = ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${W}x${H}`, "-r", String(fps), "-i", "-"]; if (op.audio) a.push("-i", path.resolve(op.audio), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "256k", "-shortest");
     a.push("-c:v", "libx264", "-preset", op.rapido ? "veryfast" : "slow", "-crf", String(num("crf", 15)), "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-movflags", "+faststart", out);
     const ff = spawn("ffmpeg", a, { stdio: ["pipe", "inherit", "inherit"] }); const fin = new Promise((ok) => ff.on("close", ok));
     alRecibir = async (u, b) => { if (!ff.stdin.write(b)) await new Promise((ok) => ff.stdin.once("drain", ok)); };
     const t0 = Date.now();
     for (let i = n0; i < n1; i++) { await ev(`EST.cuadro(${i / fps}, ${N}, true)`); if ((i - n0) % 24 === 23) { const s = (Date.now() - t0) / 1000, k = i - n0 + 1; console.log(`${k}/${n1 - n0} cuadros · ${(s / k).toFixed(2)} s/cuadro · faltan ${((s / k) * (n1 - n0 - k) / 60).toFixed(1)} min`); } }
-    ff.stdin.end(); await fin; console.log("listo:", out, ((Date.now() - t0) / 60000).toFixed(1) + " min");
+    ff.stdin.end(); const cod = await fin; console.log("listo:", out, ((Date.now() - t0) / 60000).toFixed(1) + " min"); if (op.lista) console.log("TRAMO", cod ? "mal" : "bien", nt);
+    }
   }
   cerrar(0);
 } catch (e) { console.error("FALLÓ:", String(e.message || e).slice(0, 1500)); cerrar(1); }

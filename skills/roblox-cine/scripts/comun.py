@@ -56,6 +56,25 @@ def modelo_whisper():
     c = [os.environ.get("WHISPER_MODELO", "")] + [str(p) for q in ("small", "medium", "large*", "base") for d in ("~/.cache/hyperframes/whisper/models", "~/.cache/whisper.cpp", "~/.cache/whisper", "/opt/homebrew/share/whisper-cpp") for p in glob.glob(os.path.expanduser(f"{d}/ggml-{q}.bin"))]
     m = next((p for p in c if p and os.path.exists(p)), None); return m if m and shutil.which("whisper-cli") else None
 
+def por_pausas(e, P, v0, v1, minimo=0.2):
+    """sin transcriptor: une cada pausa que se oye con un signo de puntuación del guion. [[ini, fin]] por palabra, o None si no hay pausas que usar"""
+    q = np.flatnonzero(np.diff(np.r_[0, (e[int(v0 * SR):int(v1 * SR)] <= e.max() * 0.06).astype(int), 0])).reshape(-1, 2) / SR + v0; q = [tuple(r) for r in q if r[1] - r[0] >= minimo]
+    C = [i + 1 for i in range(len(P) - 1) if re.search(r"[.,;:!?…—][\"'»”)]*$", P[i]) or P[i + 1][0] in "¿¡—"]
+    q = sorted(sorted(q, key=lambda r: r[0] - r[1])[: len(C)])
+    if not q: return None
+    L = [len(limpia(p)) + 1 for p in P]; I = [v0] + [r[1] for r in q]; F = [r[0] for r in q] + [v1]; ritmo = sum(b - a for a, b in zip(I, F)) / sum(L); mejor = {0: (0.0, [])}
+    for k, (a, b) in enumerate(zip(I, F)):                                 # reparte los signos para que cada tramo dure lo que piden sus letras
+        nuevo = {}
+        for i, (c, H) in mejor.items():
+            for j in ([len(P)] if k == len(I) - 1 else [x for x in C if x > i]):
+                v = c + (b - a - sum(L[i:j]) * ritmo) ** 2
+                if j > i and (j not in nuevo or v < nuevo[j][0]): nuevo[j] = (v, H + [(i, j)])
+        mejor = nuevo
+    if len(P) not in mejor: return None
+    T = []
+    for (i, j), a, b in zip(mejor[len(P)][1], I, F):
+        for k in range(i, j): d = (b - a) * L[k] / sum(L[i:j]); T.append([a, a + d]); a += d
+    return T
 def alinear(wav, texto, idioma="es"):
     """[[palabra, ini, fin]] con las palabras del guion y los tiempos del audio. Usa whisper-cli (local); si no está, reparte por energía."""
     import difflib, tempfile
@@ -70,6 +89,7 @@ def alinear(wav, texto, idioma="es"):
     A, B = [limpia(p) for p in P], [limpia(w[0]) for w in W]; T = [None] * len(P); sm = difflib.SequenceMatcher(None, A, B, autojunk=False); acierto = sum(b.size for b in sm.get_matching_blocks()) / max(1, len(A))
     for b in sm.get_matching_blocks():
         for k in range(b.size): T[b.a + k] = [min(max(W[b.b + k][1], v0), v1), min(max(W[b.b + k][2], v0), v1)]
+    if not W and P: T = por_pausas(energia(x), P, v0, v1) or T
     # huecos: se reparten por largo de palabra entre los vecinos conocidos
     i = 0
     while i < len(P):

@@ -81,7 +81,7 @@ def hacer(proy, callado=False):
             if f.get("real"): x = leer(w); e = K.energia(x); x = x * 0.16 / rms(x[e > e.max() * 0.25]); por.setdefault(f["quien"], np.zeros(N)); i = int(f["ini"] * SR); s0 = max(0, -i); i = max(0, i); m = min(len(x) - s0, N - i); por[f["quien"]][i:i + m] += x[s0:s0 + m]; hay_voz = True
     sala = reverb(0.55, 4200, 0.009, 5)
     for q, x in por.items():
-        pan = 0 if q not in quien else (-0.1 if quien.index(q) % 2 == 0 else 0.1); x = filtro(x, "high", 85); x = x + 0.30 * filtro(x, "high", 2600, 1) - 0.18 * filtro(x, "band", [220, 420], 1); e = np.sqrt(filtro(x ** 2, "low", 9, 1).clip(1e-12)); x = x * np.minimum(1.6, (0.12 / np.maximum(e, 0.012)) ** 0.42); x = x / (np.abs(x).max() + 1e-9) * 0.86; pon(V, 0, x, 1, pan); y = convolucion(np.vstack([x, x]), sala); V += y / (np.abs(y).max() + 1e-9) * 0.055
+        pan = 0 if q not in quien else (-0.1 if quien.index(q) % 2 == 0 else 0.1); x = filtro(x, "high", 85); x = x + 0.30 * filtro(x, "high", 2600, 1) - 0.18 * filtro(x, "band", [220, 420], 1); e = np.sqrt(filtro(x ** 2, "low", 4, 2).clip(1e-12)); x = x * filtro(np.minimum(1.25, (0.12 / np.maximum(e, 0.04)) ** 0.35), "low", 6, 2).clip(0.3, 1.25); ea = K.energia(x); x = np.tanh(x * 0.17 / rms(x[ea > ea.max() * 0.25])); pon(V, 0, x, 1, pan)      # todos hablan igual de fuerte, tengan una frase o cincuenta; y = convolucion(np.vstack([x, x]), sala); V += y / (np.abs(y).max() + 1e-9) * 0.055
     # --- ambiente y efectos por plano
     a0, act = 0.0, None
     for k, (i, e, p, L) in enumerate(PZ):
@@ -110,7 +110,7 @@ def hacer(proy, callado=False):
         for q in en:
             c = con.get(q, {}); m = c.get("mano"); m = {"obj": m} if isinstance(m, str) else (m or {}); w = c.get("camina")
             if w:
-                i0, i1 = a + w.get("desde", 0), min(b, a + w.get("hasta", T[k]["dur"])); v = float(np.hypot(*(np.array(w.get("a", [0, 0])) - np.array(w.get("de", [0, 0])))) / max(0.1, i1 - i0)); an = (H["personajes"].get(q) or {}).get("animal"); hz = (2.4 + v * 2.2) if an else (1.5 + v * 0.75); u = i0 + 0.12; su = "agua" if cli == "lluvia" and not dentro else SUELO.get(lug, "piso")
+                i0, i1 = a + w.get("desde", 0), min(b, a + w.get("hasta", T[k]["dur"])); v = float(np.hypot(*(np.array(w.get("a", [0, 0])) - np.array(w.get("de", [0, 0])))) / max(0.1, i1 - i0)); vu = max(0.6, v / 0.28); med = min(0.95, 0.42 + 0.07 * vu) / 0.36 if v > 1.35 else min(0.6, 0.25 + 0.108 * vu) / 0.62; an = (H["personajes"].get(q) or {}).get("animal"); hz = (2.4 + v * 2.2) if an else (1.5 + v * 0.75); hz = hz if an else vu / med; u = i0 + 0.02; su = "agua" if cli == "lluvia" and not dentro else SUELO.get(lug, "piso")
                 while u < i1: pon(E, u, X.pisada(su), 10 ** ((-34 if an else -27) / 20), float(X.r.uniform(-0.15, 0.15))); u += 1 / hz
             if m.get("obj") == "paraguas" and cli == "lluvia":
                 for u in X.r.uniform(a, b, int((b - a) * 34)): n = int(0.05 * SR); s = np.arange(n) / SR; pon(A, float(u), np.sin(2 * np.pi * float(X.r.uniform(190, 420)) * s) * np.exp(-s / 0.007) + 0.35 * X.r.standard_normal(n) * np.exp(-s / 0.003), 10 ** (float(X.r.uniform(-47, -33)) / 20), float(X.r.uniform(-0.7, 0.7)))
@@ -140,15 +140,18 @@ def hacer(proy, callado=False):
         if S[1] and S[1][-1][2] % 4: S[1][-1] = (*S[1][-1][:2], 0, S[1][-1][3])
         for s, an in zip(S, (MU["animo"], MU.get("despues", "tierna"))):
             if s: M += musica(an, s, N)
-    if np.abs(M).max() > 1e-6:
+    limpia_ = MU.get("nivela") is False      # pista ya mezclada (música con efectos): se respetan sus niveles y solo baja un poco, sin bombear, cuando hablan
+    if limpia_: M = M * MU.get("volumen", 1.0)
+    elif np.abs(M).max() > 1e-6:
         e = np.sqrt(filtro((M ** 2).mean(0), "low", 0.5, 1).clip(1e-10)); M = M * (rms(M) / np.maximum(e, rms(M) * 0.12)) ** 0.5; vol = MU.get("volumen", 1.0); P0 = []
-        for k, p in enumerate(T): db = -18.5 if p["id"] in clim else (-30 if p["frases"] else -22.5) - (0 if p["frases"] or k else 1); P0 += [(p["t0"] + 0.12, db), (p["t0"] + p["dur"] - 0.12, db)]
+        for k, p in enumerate(T): db = -18.5 if p["id"] in clim else (-30 if p["frases"] else -22.5) - (0 if p["frases"] or k else 1); P0 += [(p["t0"] + min(0.35, p["dur"] * 0.4), db), (p["t0"] + p["dur"] - min(0.35, p["dur"] * 0.4), db)]
         M = M / rms(M) * 10 ** (np.interp(t, *zip(*P0)) / 20) * vol
     hay = np.sqrt(filtro((V ** 2).mean(0), "low", 3.2, 1).clip(0)); baja = 1 / (1 + (hay / 0.04) ** 1.4 * 1.1)
+    if limpia_: baja = 0.62 + 0.38 * filtro(baja, "low", 1.2, 1).clip(0, 1)
     x = V * 0.8 + M * (0.3 + 0.7 * baja) + A * (0.5 + 0.5 * baja) + E; x = filtro(x, "high", 28); x *= np.clip(t / 0.05, 0, 1) * np.clip((D - t) / 0.5, 0, 1) ** 0.9; out = Path(proy) / "mezcla.wav"
     def lufs(p): q = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(p), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr; q = q[q.rindex("Summary"):]; import re; f = lambda k: float(re.search(k + r":\s+(-?[\d.]+|-inf)", q)[1]); return f("I"), f("Peak")
     from scipy.ndimage import maximum_filter1d, uniform_filter1d
-    def limita(y, techo=0.78): p = maximum_filter1d(np.abs(y).max(0), int(0.006 * SR)); q = np.minimum(1, techo / np.maximum(p, 1e-9)); q = -maximum_filter1d(-q, int(0.004 * SR)); return np.clip(y * uniform_filter1d(q, int(0.004 * SR)), -techo, techo)
+    def limita(y, techo=0.78): p = maximum_filter1d(np.abs(y).max(0), int(0.006 * SR)); q = np.minimum(1, techo / np.maximum(p, 1e-9)); q = -maximum_filter1d(-q, int(0.03 * SR)); return np.clip(y * uniform_filter1d(uniform_filter1d(q, int(0.015 * SR)), int(0.013 * SR)), -techo, techo)
     g = 1.0
     for _ in range(5):
         K.guardar(out, limita(x * g)); lu, pk = lufs(out)
