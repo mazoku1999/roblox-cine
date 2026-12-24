@@ -5,6 +5,9 @@ from pathlib import Path
 import numpy as np
 from comun import *
 
+def fija():
+    """cuenta de Modal para las voces: "voces" en ~/.roblox-cine.json, o la que se dejó fija con «modal NOMBRE»"""
+    f = Path.home() / ".roblox-cine.json"; d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}; return d.get("voces") or d.get("cuenta")
 SISTEMA = ("mac", "sistema")                      # la voz gratis que trae la computadora: Mac, Windows o Linux (espeak-ng)
 MAC = {"es": {"boy": "Eddy (Español (México))", "girl": "Paulina"}, "en": {"boy": "Reed (Inglés (EE. UU.))", "girl": "Samantha"}}
 DE_PAGO = {"elevenlabs": "gasta créditos de tu cuenta de ElevenLabs", "qwen": "enciende una GPU de Modal (unos US$0.02 a US$0.05 por tanda; la primera vez tarda unos minutos más)"}
@@ -98,7 +101,7 @@ def qwen(H, q, v, LL, V, idi):
         P["ref"] = str(b); P["ref_texto"] = v.get("texto_referencia") or json.loads(b.with_suffix(".json").read_text())["texto"]
     elif not P["voz"]: sys.exit(f'La voz de {q} necesita "descripcion" (cómo suena, en inglés funciona mejor) o "referencia".')
     (d / "pedido.json").write_text(json.dumps({"tomas": v.get("tomas", 3), "idioma": {"es": "Spanish", "en": "English"}.get(idi, "Spanish"), "personajes": [P]}, ensure_ascii=False))
-    r = subprocess.run([shutil.which("modal") or "modal", "run", str(SKILL / "scripts" / "voz_modal.py"), "--guion", str(d / "pedido.json")], capture_output=True, text=True, env={**os.environ, **({"MODAL_PROFILE": v["perfil"]} if v.get("perfil") else {})})
+    r = subprocess.run([shutil.which("modal") or "modal", "run", str(SKILL / "scripts" / "voz_modal.py"), "--guion", str(d / "pedido.json")], capture_output=True, text=True, env={**os.environ, **({"MODAL_PROFILE": cta} if (cta := v.get("perfil") or fija()) else {})})
     if r.returncode: sys.exit("Modal falló: " + (r.stderr or r.stdout)[-900:])
     print("   " + r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "")
     if ref:
