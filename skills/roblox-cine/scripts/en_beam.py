@@ -21,20 +21,14 @@ def paquete(raiz, quita=frozenset(), solo=None):
         for x in sorted(Path(raiz).iterdir()):
             if solo is None or solo(x): f.add(x, x.name, filter=lambda t: None if quita & set(t.name.split("/")) else t)
     return m.getvalue()
-def dibuja(proy, falta, T, fps, mu, esc, crf, rapido):
-    """falta: [(k, id, cuadro0, cuadro1, archivo)]. Guarda cada plano en su archivo y devuelve los avisos"""
-    cu = sum(b - a for _, _, a, b, _ in falta); seg = cu * (0.03 + POR_TOMA * mu * esc ** 1.4); pide = max(1, min(int(os.environ.get("RC_GPUS") or 3), TOPE, -(-cu // 60)))
-    print(f"Beam: {cu} cuadros en {pide} gráficas {GPU} · costo aproximado US${(seg + pide * 70) * TARIFA:.2f}", flush=True)
+def reparte(proy, falta, fps, mu, esc, crf, rapido, pide, nav, corre, **mas):
+    """corta los planos largos, llama a corre(carpeta, trabajo) -> avisos, que deja cada trozo en la carpeta, y une. Lo usan Beam y Daytona"""
+    cu = sum(b - a for _, _, a, b, _ in falta)
     with tempfile.TemporaryDirectory() as d:
         d = Path(d); (d / "skill.tgz").write_bytes(paquete(AQ.parent, SIN)); (d / "proyecto.tgz").write_bytes(paquete(proy, solo=lambda x: x.name in ("historia.json", "tiempos.json", "extra.js") or (x.is_dir() and x.name in ("img", "imgs", "fotos")) or x.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")))
-        n = max(24, -(-cu // (pide * NAV))); TR = []      # planos largos en trozos parejos
+        n = max(24, -(-cu // (pide * nav))); TR = []
         for k, i, a, b, _ in falta: m = max(1, round((b - a) / n)); c = [a + (b - a) * j // m for j in range(m + 1)]; TR += [[k, j, x, y] for j, (x, y) in enumerate(zip(c, c[1:]))]
-        (d / "trabajo.json").write_text(json.dumps(dict(TR=TR, fps=fps, mu=mu, esc=esc, crf=crf, rapido=rapido, pide=pide, limite=180 + 4 * seg / pide, contexto=os.environ.get("RC_BEAM"))))
-        q = subprocess.Popen([str(PY), str(Path(__file__).resolve()), str(d)], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1", "BEAM_CAPACITY_WAIT": "90"}); av = []
-        try:
-            for l in q.stdout: l = l.rstrip(); print("  " + l[2:], flush=True) if l.startswith("» ") else l and av.append(l)
-        except KeyboardInterrupt: q.wait(60); raise      # el otro proceso borra las máquinas antes de salir
-        q.wait(); R = {}
+        av = corre(d, dict(TR=TR, fps=fps, mu=mu, esc=esc, crf=crf, rapido=rapido, pide=pide, **mas)); R = {}
         for k, j, *_ in TR: R.setdefault(k, []).append(d / f"{k}-{j}.mp4")
         for k, i, a, b, f in falta:
             V = R[k]; tmp = f.with_suffix(".tmp.mp4")
@@ -42,7 +36,19 @@ def dibuja(proy, falta, T, fps, mu, esc, crf, rapido):
             if len(V) == 1: shutil.copy(V[0], tmp)
             else: (d / "l.txt").write_text("".join(f"file '{v.name}'\n" for v in V)); subprocess.run([shutil.which("ffmpeg"), "-v", "error", "-y", "-f", "concat", "-i", "l.txt", "-c", "copy", str(tmp.resolve())], check=True, cwd=d)
             tmp.replace(f)
-    return av[-25:] if any(not c[4].exists() for c in falta) else [x for x in av if x.startswith("AVISO")]
+    av = list(dict.fromkeys(av)); return av[-25:] if any(not c[4].exists() for c in falta) else [x for x in av if x.startswith("AVISO")]
+def dibuja(proy, falta, T, fps, mu, esc, crf, rapido):
+    """falta: [(k, id, cuadro0, cuadro1, archivo)]. Guarda cada plano en su archivo y devuelve los avisos"""
+    cu = sum(b - a for _, _, a, b, _ in falta); seg = cu * (0.03 + POR_TOMA * mu * esc ** 1.4); pide = max(1, min(int(os.environ.get("RC_GPUS") or 3), TOPE, -(-cu // 60)))
+    print(f"Beam: {cu} cuadros en {pide} gráficas {GPU} · costo aproximado US${(seg + pide * 70) * TARIFA:.2f}", flush=True)
+    def corre(d, J):
+        (d / "trabajo.json").write_text(json.dumps(J)); av = []
+        q = subprocess.Popen([str(PY), str(Path(__file__).resolve()), str(d)], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1", "BEAM_CAPACITY_WAIT": "90"})
+        try:
+            for l in q.stdout: l = l.rstrip(); print("  " + l[2:], flush=True) if l.startswith("» ") else l and av.append(l)
+        except KeyboardInterrupt: q.wait(60); raise      # el otro proceso borra las máquinas antes de salir
+        q.wait(); return av
+    return reparte(proy, falta, fps, mu, esc, crf, rapido, pide, NAV, corre, limite=180 + 4 * seg / pide, contexto=os.environ.get("RC_BEAM"))
 # ---- de aquí en adelante corre con el Python del entorno de Beam ----
 MIA = {"uso": "roblox-cine"}
 def imagen():
@@ -57,7 +63,7 @@ def trabaja(d):
         with cer: x = V.pop(n, None)
         if not x: return
         for _ in range(3):
-            try: x[0].remove(); usado[0] += time.time() - x[1]; return
+            try: x[0].remove(); usado[0] += time.time() - x[1] if x[1] else 0; return
             except Exception as e: err = e; time.sleep(2)
         print(f"AVISO no pude borrar la máquina {n} de Beam ({str(err)[:120]}). Se apaga sola en 5 minutos; bórrala en platform.beam.cloud", flush=True)
     def orden(v, x, t):
@@ -68,8 +74,10 @@ def trabaja(d):
     def crea(n):
         try:
             v = VM(n, image=I, gpu=GPU, cpu=CPU, memory=MEM * 1024, disk_size="20Gi", ttl=300, idle_action="stop", metadata=MIA, **C); t = time.time()
+            with cer: V[n] = (v, None)
+            v.create(); t = time.time()
             with cer: V[n] = (v, t)
-            v.create(); [v.fs.upload_file(str(d / f), f"/root/{f}") for f in ("skill.tgz", "proyecto.tgz")]
+            [v.fs.upload_file(str(d / f), f"/root/{f}") for f in ("skill.tgz", "proyecto.tgz")]
             r, s = orden(v, "mkdir -p /skill /proyecto /sal && tar -xzf /root/skill.tgz -C /skill && tar -xzf /root/proyecto.tgz -C /proyecto && nvidia-smi -L", 90)
             if r: raise RuntimeError(s[-300:])
             return n
@@ -78,8 +86,7 @@ def trabaja(d):
         """un navegador con sus trozos; lo que no salga vuelve a la lista"""
         try:
             v = V[n][0]; L = [{"desde": a / J["fps"], "hasta": b / J["fps"], "salida": f"/sal/{k}-{j}.mp4"} for k, j, a, b in sorted(G)]; v.fs.write_text(f"/sal/l{m}.json", json.dumps(L))
-            r, s = orden(v, f"CHROME=$(ls /ms-playwright/chromium-*/chrome-linux*/chrome | head -1) node /skill/scripts/render.mjs video /proyecto --muestras {J['mu']} --escala {J['esc']} --crf {J['crf']} --lista /sal/l{m}.json {'--rapido' if J['rapido'] else ''} 2>&1", J["limite"])
-            if "NVIDIA" not in s: print("AVISO una máquina no usó la gráfica", flush=True)
+            r, s = orden(v, f"EXIGE_GPU=1 CHROME=$(ls /ms-playwright/chromium-*/chrome-linux*/chrome | head -1) node /skill/scripts/render.mjs video /proyecto --muestras {J['mu']} --escala {J['esc']} --crf {J['crf']} --lista /sal/l{m}.json {'--rapido' if J['rapido'] else ''} 2>&1", J["limite"])
             for i, g in enumerate(sorted(G)):
                 if f"TRAMO bien {i}" not in s: falt.append(g); continue
                 f = d / f"{g[0]}-{g[1]}.mp4"; v.fs.download_file(f"/sal/{f.name}", str(f))

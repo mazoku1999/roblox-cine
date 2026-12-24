@@ -1,12 +1,12 @@
-# Dibujar en la nube (opcional): Beam o Modal
+# Dibujar en la nube (opcional): Beam, Daytona o Modal
 
 Lo normal es dibujar en la computadora del usuario: es gratis. La nube sirve cuando el video es largo, hay prisa o la computadora no tiene tarjeta gráfica. **Nunca lo uses sin que el usuario lo pida o acepte el costo**: sale de su crédito.
 
-| | `--en beam` | `--en modal` |
-|---|---|---|
-| Medido: 25 s a 1080x1920 | 3 RTX 4090: 116 s, unos US$0.20 · 1 sola: 194 s, unos US$0.11 | 10 L40S: 97 s, US$0.40 |
-| Cómo dibuja | OpenGL normal, igual que la computadora | traducido a CUDA |
-| Cuenta | plan de US$20 al mes, con ese uso incluido | crédito gratis mensual |
+| | `--en beam` | `--en daytona` | `--en modal` |
+|---|---|---|---|
+| Medido: 25 s a 1080x1920 | 3 RTX 4090: 116 s, unos US$0.20 · 1 sola: 194 s, unos US$0.11 | 1 RTX 4090: 152 s, unos US$0.07 · 2 gráficas: 106 s, unos US$0.15 | 10 L40S: 97 s, US$0.40 |
+| Cómo dibuja | OpenGL normal, igual que la computadora | OpenGL normal, igual que la computadora | traducido a CUDA |
+| Cuenta | plan de US$20 al mes, con ese uso incluido | saldo que sirva para «GPU Sandbox»; el gratis de bienvenida no sirve | crédito gratis mensual |
 
 ## Beam
 
@@ -18,6 +18,18 @@ E final mi-video --en beam --gpus 3
 - `--gpus` de 1 a 5 (tope del plan Developer). Una es lo más barato; tres, lo equilibrado. `--cuenta` elige otro contexto guardado de Beam.
 - Imprime el costo antes de empezar y **borra sus máquinas al terminar**, también si falla. Si se corta la conexión, se apagan solas a los 5 minutos. No toca otras apps de la cuenta.
 - Usa máquinas virtuales (`beam.VM`), que traen el controlador NVIDIA completo. Las funciones normales de Beam (`@function`) solo dan CUDA: ahí Chrome no ve la gráfica.
+
+## Daytona
+
+```bash
+E final mi-video --en daytona
+```
+
+- **Una sola vez:** instalar el CLI oficial `daytona-v0`, iniciar sesión (`daytona-v0 login`, opción del navegador) y crear en su panel la plantilla `roblox-cine-4090`. Si falta algo, la orden dice exactamente qué y con qué valores. No hacen falta llaves.
+- **Dos gráficas con `--gpus 2`.** Las cuentas de nivel 1 permiten una por zona: la RTX 4090 de la plantilla en EE. UU. y otra en Europa, donde el modelo lo pone Daytona (suele ser RTX PRO 6000: más rápida y más cara). Si la segunda no arranca, sigue con una.
+- **Elegir el modelo:** lo fija la plantilla; para otro, cambia «GPU type» al crearla. El CLI 0.x y su MCP solo aceptan la cantidad. El CLI 2 (`daytona sandbox create-gpu --gpu-type`) sí deja elegir, pero Daytona aún no lo activa en todas las cuentas (dic 2026: `FEATURE_NOT_ENABLED`).
+- **Borra la máquina al terminar**, si falla o si se cancela. Además nace con hora de caducidad, por si se corta la conexión.
+- **Nunca dibuja con el procesador:** si a la máquina le faltan los nombres de las librerías de NVIDIA, los crea; si aun así no usa la gráfica, la cambia por otra en segundos, y si ninguna sirve, para y avisa. Beam hace la misma comprobación.
 
 ## Modal
 

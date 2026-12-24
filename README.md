@@ -28,12 +28,18 @@ En Windows es `python` en lugar de `python3`. Sin tarjeta gráfica también func
 
 ## Más rápido, en la nube (opcional)
 
-Por defecto todo se dibuja en tu computadora, gratis. Si tienes cuenta en [Beam](https://beam.cloud) o en [Modal](https://modal.com), puede usar sus tarjetas gráficas. Dice el costo antes de empezar y se apaga solo al terminar.
+Por defecto todo se dibuja en tu computadora, gratis. Si tienes cuenta en [Beam](https://beam.cloud), [Daytona](https://daytona.io) o [Modal](https://modal.com), puede usar sus tarjetas gráficas. Dice el costo antes de empezar y se apaga solo al terminar.
 
 **Beam** (RTX 4090 con OpenGL, igual que en tu computadora). La primera vez instala lo que necesita y te dice cómo iniciar sesión:
 
 ```bash
 python skills/roblox-cine/scripts/estudio.py final mi-video --en beam --gpus 3
+```
+
+**Daytona** (también RTX 4090 con OpenGL). La primera vez te dice qué instalar y qué plantilla crear:
+
+```bash
+python skills/roblox-cine/scripts/estudio.py final mi-video --en daytona --gpus 2
 ```
 
 **Modal:**
@@ -50,6 +56,8 @@ Medido con un video de 25 segundos en 1080x1920:
 |---|---|---|
 | Beam, 3 gráficas | 116 s | US$0.20 |
 | Beam, 1 gráfica | 194 s | US$0.11 |
+| Daytona, 1 gráfica | 152 s | US$0.07 |
+| Daytona, 2 gráficas | 106 s | US$0.15 |
 | Modal, 10 gráficas | 97 s | US$0.40 |
 
 ## Aviso

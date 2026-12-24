@@ -17,6 +17,7 @@
   final <proyecto> [--muestras 60]        video de 1080x1920 (solo rehace los planos que cambiaron)
         con --en modal [--cuenta X] [--gpus 10]   lo dibuja en gráficas de Modal (opcional, cuesta crédito; sin eso, en esta computadora)
         con --en beam [--gpus 3]   lo dibuja en RTX 4090 de Beam (opcional, cuesta crédito; más barato que Modal)
+        con --en daytona   lo mismo en una RTX 4090 de Daytona
   modal [cuenta] [--en modal|aqui]        cuentas de Modal conectadas; deja fija una, y dónde dibujar siempre
   graficos <proyecto>                     anima los títulos, transiciones y cierres (HyperFrames) y muestra cómo quedan
   revisar <proyecto> [--borrador]         comprueba el video terminado
@@ -197,6 +198,9 @@ def modal_listo(cuenta, gpus, tarjeta):
 def beam_listo(cuenta, gpus):
     """prepara Beam y devuelve el módulo que dibuja allá"""
     import en_beam; en_beam.listo(); cuenta and os.environ.update(RC_BEAM=cuenta); os.environ["RC_GPUS"] = str(gpus or 3); return en_beam
+def daytona_listo(gpus):
+    """prepara Daytona y devuelve el módulo que dibuja allá"""
+    import en_daytona; en_daytona.listo(); os.environ["RC_GPUS"] = str(gpus or 1); return en_daytona
 def video(proy, mu, esc, crf, sub, sal, obreros, rapido=False, nube=None):
     H = historia(proy); T = asegura(proy); import sonido; sonido.hacer(proy, True); d = Path(proy) / "pruebas" / sub; d.mkdir(parents=True, exist_ok=True); PZ = planos(H); mot = max(p.stat().st_mtime for p in (SKILL / "motor").glob("*.js")); ex = Path(proy) / "extra.js"; extra = ex.read_text() if ex.exists() else ""; cola = []
     for k, (p, (i, e, q, L)) in enumerate(zip(T["planos"], PZ)):
@@ -276,8 +280,8 @@ def nuevo(proy, ej):
 def main():
     A = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); A.add_argument("orden"); A.add_argument("proyecto", nargs="?"); A.add_argument("resto", nargs="*")
     for n in ("borrador", "autorizado", "todo", "caras", "grande"): A.add_argument("--" + n, action="store_true")
-    A.add_argument("--solo"); A.add_argument("--emociones"); A.add_argument("--planos"); A.add_argument("--por", type=int, default=3); A.add_argument("--muestras", type=int); A.add_argument("--obreros", type=int); A.add_argument("--ejemplo", default="base"); A.add_argument("--en", choices=["aqui", "modal", "beam"]); A.add_argument("--cuenta"); A.add_argument("--gpus", type=int); A.add_argument("--tarjeta", choices=["T4", "L4", "A10", "L40S"]); a = A.parse_args(); p = a.proyecto; o = a.orden
-    en = a.en or prefs().get("en"); nube = lambda: modal_listo(a.cuenta, a.gpus, a.tarjeta) if en == "modal" else beam_listo(a.cuenta, a.gpus) if en == "beam" else None
+    A.add_argument("--solo"); A.add_argument("--emociones"); A.add_argument("--planos"); A.add_argument("--por", type=int, default=3); A.add_argument("--muestras", type=int); A.add_argument("--obreros", type=int); A.add_argument("--ejemplo", default="base"); A.add_argument("--en", choices=["aqui", "modal", "beam", "daytona"]); A.add_argument("--cuenta"); A.add_argument("--gpus", type=int); A.add_argument("--tarjeta", choices=["T4", "L4", "A10", "L40S"]); a = A.parse_args(); p = a.proyecto; o = a.orden
+    en = a.en or prefs().get("en"); nube = lambda: modal_listo(a.cuenta, a.gpus, a.tarjeta) if en == "modal" else beam_listo(a.cuenta, a.gpus) if en == "beam" else daytona_listo(a.gpus) if en == "daytona" else None
     if o == "modal":
         C = cuentas()
         if p: p in C or sys.exit(f"No tengo la cuenta «{p}». Conectadas: {', '.join(C) or 'ninguna'}"); PREF.write_text(json.dumps({**prefs(), "cuenta": p, **({"gpus": a.gpus} if a.gpus else {}), **({"en": a.en} if a.en else {})}), encoding="utf-8")
