@@ -7,10 +7,12 @@ Skill para agentes de IA que hace imágenes y videos de historias con personajes
 ## Instalar
 
 ```bash
-npx skills add mazoku1999/roblox-cine
+npx skills add mazoku1999/roblox-cine -g
 ```
 
-O copia la carpeta `skills/roblox-cine` a la carpeta de skills de tu agente (`~/.claude/skills`, `.agents/skills`...). Después pídele algo como: "hazme un personaje con esta ropa" o "un video de 15 segundos sobre...".
+Con `-g` queda global: sirve en cualquier carpeta. Sin `-g` se instala solo en el proyecto donde estés. Para actualizarla, corre el mismo comando; antes respalda `biblioteca` y `references/reglas.md` si los cambiaste.
+
+O copia la carpeta `skills/roblox-cine` a la carpeta de skills de tu agente: `~/.claude/skills` para que sea global, o `.claude/skills` dentro de un proyecto para que sea solo de ese. Después pídele algo como: "hazme un personaje con esta ropa" o "un video de 15 segundos sobre...".
 
 ## Requisitos
 
