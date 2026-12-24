@@ -16,6 +16,7 @@
   borrador <proyecto>                     video chico y rápido con sonido
   final <proyecto> [--muestras 60]        video de 1080x1920 (solo rehace los planos que cambiaron)
         con --en modal [--cuenta X] [--gpus 10]   lo dibuja en gráficas de Modal (opcional, cuesta crédito; sin eso, en esta computadora)
+        con --en beam [--gpus 3]   lo dibuja en RTX 4090 de Beam (opcional, cuesta crédito; más barato que Modal)
   modal [cuenta] [--en modal|aqui]        cuentas de Modal conectadas; deja fija una, y dónde dibujar siempre
   graficos <proyecto>                     anima los títulos, transiciones y cierres (HyperFrames) y muestra cómo quedan
   revisar <proyecto> [--borrador]         comprueba el video terminado
@@ -193,6 +194,9 @@ def modal_listo(cuenta, gpus, tarjeta):
     if not cuenta and len(C) > 1: sys.exit(f"¿Con qué cuenta de Modal? Agrega --cuenta NOMBRE, o déjala fija con: modal NOMBRE. Conectadas: {', '.join(C)}")
     if cuenta: os.environ["MODAL_PROFILE"] = cuenta
     os.environ["RC_GPUS"] = str(gpus or P.get("gpus") or 10); os.environ["RC_TARJETA"] = tarjeta or P.get("tarjeta") or "L40S"; import en_modal; return en_modal
+def beam_listo(cuenta, gpus):
+    """prepara Beam y devuelve el módulo que dibuja allá"""
+    import en_beam; en_beam.listo(); cuenta and os.environ.update(RC_BEAM=cuenta); os.environ["RC_GPUS"] = str(gpus or 3); return en_beam
 def video(proy, mu, esc, crf, sub, sal, obreros, rapido=False, nube=None):
     H = historia(proy); T = asegura(proy); import sonido; sonido.hacer(proy, True); d = Path(proy) / "pruebas" / sub; d.mkdir(parents=True, exist_ok=True); PZ = planos(H); mot = max(p.stat().st_mtime for p in (SKILL / "motor").glob("*.js")); ex = Path(proy) / "extra.js"; extra = ex.read_text() if ex.exists() else ""; cola = []
     for k, (p, (i, e, q, L)) in enumerate(zip(T["planos"], PZ)):
@@ -212,7 +216,7 @@ def video(proy, mu, esc, crf, sub, sal, obreros, rapido=False, nube=None):
             with cerrojo: avance[0] += c[3] - c[2]; s = time.time() - t0; print(f"  {c[1]} listo · {avance[0]}/{tot} cuadros · faltan {s / avance[0] * (tot - avance[0]) / 60:.1f} min", flush=True)
         q.wait(); m = limpia_salida("\n".join(otras))
         if pend or "ERROR" in m: print(f"    {', '.join(c[1] for c in pend.values()) or 'aviso'}: {m or 'no salió el video'}", flush=True)
-    if nube and falta: m = limpia_salida("\n".join(nube.dibuja(proy, falta, T, FPS, mu, esc, crf, rapido))); m and print(f"    {m}", flush=True); falta = []      # en Modal: lo que falte se dice abajo
+    if nube and falta: m = limpia_salida("\n".join(nube.dibuja(proy, falta, T, FPS, mu, esc, crf, rapido))); m and print(f"    {m}", flush=True); falta = []      # en la nube: lo que falte se dice abajo
     grupos = [[] for _ in range(max(1, min(obreros, len(falta))))]
     for c in sorted(falta, key=lambda c: c[2] - c[3]): min(grupos, key=lambda g: sum(x[3] - x[2] for x in g)).append(c)
     TOPE = 12      # tomas por navegador: después se reinicia, para no llenar la memoria en videos largos
@@ -272,8 +276,8 @@ def nuevo(proy, ej):
 def main():
     A = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); A.add_argument("orden"); A.add_argument("proyecto", nargs="?"); A.add_argument("resto", nargs="*")
     for n in ("borrador", "autorizado", "todo", "caras", "grande"): A.add_argument("--" + n, action="store_true")
-    A.add_argument("--solo"); A.add_argument("--emociones"); A.add_argument("--planos"); A.add_argument("--por", type=int, default=3); A.add_argument("--muestras", type=int); A.add_argument("--obreros", type=int); A.add_argument("--ejemplo", default="base"); A.add_argument("--en", choices=["aqui", "modal"]); A.add_argument("--cuenta"); A.add_argument("--gpus", type=int); A.add_argument("--tarjeta", choices=["T4", "L4", "A10", "L40S"]); a = A.parse_args(); p = a.proyecto; o = a.orden
-    nube = lambda: modal_listo(a.cuenta, a.gpus, a.tarjeta) if (a.en or prefs().get("en")) == "modal" else None
+    A.add_argument("--solo"); A.add_argument("--emociones"); A.add_argument("--planos"); A.add_argument("--por", type=int, default=3); A.add_argument("--muestras", type=int); A.add_argument("--obreros", type=int); A.add_argument("--ejemplo", default="base"); A.add_argument("--en", choices=["aqui", "modal", "beam"]); A.add_argument("--cuenta"); A.add_argument("--gpus", type=int); A.add_argument("--tarjeta", choices=["T4", "L4", "A10", "L40S"]); a = A.parse_args(); p = a.proyecto; o = a.orden
+    en = a.en or prefs().get("en"); nube = lambda: modal_listo(a.cuenta, a.gpus, a.tarjeta) if en == "modal" else beam_listo(a.cuenta, a.gpus) if en == "beam" else None
     if o == "modal":
         C = cuentas()
         if p: p in C or sys.exit(f"No tengo la cuenta «{p}». Conectadas: {', '.join(C) or 'ninguna'}"); PREF.write_text(json.dumps({**prefs(), "cuenta": p, **({"gpus": a.gpus} if a.gpus else {}), **({"en": a.en} if a.en else {})}), encoding="utf-8")

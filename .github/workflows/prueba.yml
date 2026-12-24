@@ -26,6 +26,7 @@ jobs:
       - run: time $E graficos "mi video"
       - run: time $E borrador "mi video" --muestras 4
       - run: python skills/roblox-cine/scripts/nube/glsl.py --prueba
+      - run: python skills/roblox-cine/scripts/en_beam.py --prueba
       - run: $E revisar "mi video" --borrador
       - if: always()
         uses: actions/upload-artifact@v4

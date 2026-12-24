@@ -28,7 +28,15 @@ En Windows es `python` en lugar de `python3`. Sin tarjeta gráfica también func
 
 ## Más rápido, en la nube (opcional)
 
-Por defecto todo se dibuja en tu computadora, gratis. Si tienes una cuenta de [Modal](https://modal.com), puede repartir el video entre varias tarjetas gráficas:
+Por defecto todo se dibuja en tu computadora, gratis. Si tienes cuenta en [Beam](https://beam.cloud) o en [Modal](https://modal.com), puede usar sus tarjetas gráficas. Dice el costo antes de empezar y se apaga solo al terminar.
+
+**Beam** (RTX 4090 con OpenGL, igual que en tu computadora). La primera vez instala lo que necesita y te dice cómo iniciar sesión:
+
+```bash
+python skills/roblox-cine/scripts/estudio.py final mi-video --en beam --gpus 3
+```
+
+**Modal:**
 
 ```bash
 python -m pip install modal
@@ -36,7 +44,13 @@ python -m modal token new --profile micuenta
 python skills/roblox-cine/scripts/estudio.py final mi-video --en modal --cuenta micuenta
 ```
 
-Un video de 25 segundos en 1080x1920 salió en 97 segundos con 10 gráficas y costó US$0.40. Dice el costo antes de empezar y se apaga solo al terminar.
+Medido con un video de 25 segundos en 1080x1920:
+
+| | Dibujo | Costo aproximado |
+|---|---|---|
+| Beam, 3 gráficas | 116 s | US$0.20 |
+| Beam, 1 gráfica | 194 s | US$0.11 |
+| Modal, 10 gráficas | 97 s | US$0.40 |
 
 ## Aviso
 

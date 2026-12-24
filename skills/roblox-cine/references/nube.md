@@ -1,6 +1,25 @@
-# Dibujar en Modal (opcional)
+# Dibujar en la nube (opcional): Beam o Modal
 
-Lo normal es dibujar en la computadora del usuario: es gratis. Modal sirve cuando el video es largo, hay prisa o la computadora no tiene tarjeta gráfica. **Nunca lo uses sin que el usuario lo pida o acepte el costo**: sale de su crédito.
+Lo normal es dibujar en la computadora del usuario: es gratis. La nube sirve cuando el video es largo, hay prisa o la computadora no tiene tarjeta gráfica. **Nunca lo uses sin que el usuario lo pida o acepte el costo**: sale de su crédito.
+
+| | `--en beam` | `--en modal` |
+|---|---|---|
+| Medido: 25 s a 1080x1920 | 3 RTX 4090: 116 s, unos US$0.20 · 1 sola: 194 s, unos US$0.11 | 10 L40S: 97 s, US$0.40 |
+| Cómo dibuja | OpenGL normal, igual que la computadora | traducido a CUDA |
+| Cuenta | plan de US$20 al mes, con ese uso incluido | crédito gratis mensual |
+
+## Beam
+
+```bash
+E final mi-video --en beam --gpus 3
+```
+
+- La primera vez instala solo el programa de Beam (en `~/.cache/roblox-cine/beam`) y prepara la imagen, unos 2 minutos más. Si falta la cuenta, dice qué orden correr; el usuario acepta en su navegador.
+- `--gpus` de 1 a 5 (tope del plan Developer). Una es lo más barato; tres, lo equilibrado. `--cuenta` elige otro contexto guardado de Beam.
+- Imprime el costo antes de empezar y **borra sus máquinas al terminar**, también si falla. Si se corta la conexión, se apagan solas a los 5 minutos. No toca otras apps de la cuenta.
+- Usa máquinas virtuales (`beam.VM`), que traen el controlador NVIDIA completo. Las funciones normales de Beam (`@function`) solo dan CUDA: ahí Chrome no ve la gráfica.
+
+## Modal
 
 ```bash
 E final mi-video --en modal --cuenta NOMBRE --gpus 10

@@ -63,7 +63,7 @@ Las manos son bloques y la cabeza no cambia de forma: es el estilo que aprobó. 
 7. **Voces de verdad.** Cualquier TTS, uno distinto por personaje: `references/voces.md`. Si cuesta dinero, `E voces` se detiene y muestra el costo. Díselo, espera su sí y repite con `--autorizado`. Si ya lo autorizó en su mensaje para ese proveedor, no preguntes otra vez, solo dile cuánto fue.
 8. **Gráficos** (si ayudan a contar o a retener): título al inicio, transición en un salto de tiempo, cierre con pregunta. `references/graficos.md`; se revisan con `E graficos <proyecto>`.
 9. **Borrador.** `E borrador <proyecto>` da el video chico con todo el sonido (1 min por cada 15 s). `E revisar <proyecto> --borrador` lo comprueba.
-10. **Final.** `E final <proyecto>` renderiza en tamaño completo. Con buena tarjeta gráfica tarda de 10 a 20 s por segundo de video: córrelo en segundo plano y avisa cuánto falta. Guarda cada plano: si cambias uno, solo rehace ese. Si el video es largo o hay prisa, se puede hacer en Modal con `--en modal`; es opcional, cuesta crédito y se pide permiso (`references/nube.md`).
+10. **Final.** `E final <proyecto>` renderiza en tamaño completo. Con buena tarjeta gráfica tarda de 10 a 20 s por segundo de video: córrelo en segundo plano y avisa cuánto falta. Guarda cada plano: si cambias uno, solo rehace ese. Si el video es largo o hay prisa, se puede hacer en la nube con `--en beam` o `--en modal`; es opcional, cuesta crédito y se pide permiso (`references/nube.md`).
 11. **Revisar.** `E revisar <proyecto>` mide tamaño, duración, volumen, cuadros negros, palabras y sincronía. Después **mira `pruebas/revision.jpg`**. Entrega solo con todo en ✓ y la hoja bien.
 12. **Entregar.** Manda el archivo del video en el chat, para verlo o descargarlo ahí mismo, no solo un enlace. Di qué revisaste y cuánto costó. No digas que una voz "suena natural": puedes medirla, pero no oírla.
 
@@ -105,7 +105,7 @@ Lo que no pongas se decide solo. Lo que pongas manda. `con` en la escena vale pa
 | Títulos, transiciones, cierres y partículas | `references/graficos.md` |
 | Escribir y dirigir | `references/direccion.md` |
 | Voces | `references/voces.md` |
-| Dibujar en gráficas de Modal | `references/nube.md` |
+| Dibujar en gráficas de Beam o Modal | `references/nube.md` |
 | Lo que el usuario ya decidió | `references/reglas.md` |
 | Un movimiento o efecto que nada de esto logra | `references/extender.md` (`extra.js`) |
 

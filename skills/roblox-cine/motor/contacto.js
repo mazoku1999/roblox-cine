@@ -38,6 +38,7 @@
     reza: ({ F }) => ({ R: [0.47, 1.2, F + M + 0.12, [0.7, -0.9, 0]], L: [-0.47, 1.2, F + M + 0.12, [0.7, -0.9, 0]] }),
     pensando: ({ F }) => ({ R: [0.42, 1.98, F + 0.62, [0.5, -1, 0]], L: [-0.5, 0.86, F + M, [0.9, -0.6, 0]] }),
     jarras: ({ S }) => ({ R: [S + M, 0.3, 0.22, [1, 0.1, -0.35]], L: [-S - M, 0.3, 0.22, [1, 0.1, -0.35]] }),
+    abrazaBajo: ({ F }) => ({ R: [0.8, 1.15, F + M + 0.2, [1, 0.2, 0]], L: [-0.8, 1.0, F + M + 0.2, [1, 0.2, 0]] }),      // agachado: brazos cerrados alrededor del animal, a la altura del cuello
     abraza: ({ F }) => ({ R: [0.62, 1.05, F + M + 0.3, [1, -0.4, 0]], L: [-0.62, 0.9, F + M + 0.3, [1, -0.4, 0]] }),
   };
   E.gesto = (c, n, k) => { const G = E.GESTO[n]; if (!G || k <= 0.001) return; const b = medir(c)[0], g = G({ F: b.C.z + b.H[2], S: Math.max(1, b.H[0]) }); c.chest.updateWorldMatrix(true, false); for (const l of ["R", "L"]) if (g[l]) { const [x, y, z, polo] = g[l]; E.alcanza(c, l, en(c, "chest", x, y, z), { polo, k }); } };
